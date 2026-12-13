@@ -303,7 +303,7 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
               </button>
             ))}
           </div>
-          <div className="flex w-full items-stretch gap-[2px]">
+          <div className="flex w-full items-stretch gap-[2px] md:mx-auto md:max-w-[720px] md:justify-self-center">
             {assorted ? (
               <Link
                 href={`/products/${assorted.handle}`}

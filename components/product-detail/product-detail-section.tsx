@@ -4,6 +4,7 @@ import Image from "next/image";
 import { type CSSProperties, type ReactNode, Suspense } from "react";
 
 import { ProductGallery, type GalleryImage } from "@/components/flavour/product-gallery";
+import { ProductBackButton } from "@/components/product-detail/back-button";
 import { BundleRelationships } from "@/components/product-detail/bundle-components";
 import { BuyButtons, PurchaseOptions } from "@/components/product-detail/buy-buttons";
 import { ComplementaryProducts } from "@/components/product-detail/complementary-products";
@@ -158,6 +159,7 @@ function ProductInfoArea({
         <div aria-hidden="true" className="grain pointer-events-none absolute inset-0" />
         <div className="relative grid gap-6 lg:grid-cols-2 lg:gap-x-14 lg:gap-y-6">
           <div className="grid content-start gap-6 lg:col-start-1">
+            <ProductBackButton />
             <div className="overflow-hidden">
               <h1
                 className="animate-flavour-title text-[length:var(--title-size)] leading-[0.85] font-semibold tracking-[-0.04em] whitespace-nowrap uppercase lg:text-[length:calc(var(--title-size)*0.48)]"
@@ -533,7 +535,7 @@ function BuyButtonsFallback({
   const showBuyNow =
     shopConfig.pdp.buyWithShop.isEnabled && !selectedPlan && !variant?.requiresSellingPlan;
   return (
-    <div className="grid w-full gap-3">
+    <div className="grid w-full gap-3 md:mx-auto md:max-w-[720px] md:justify-self-center">
       {variant ? (
         <PurchaseOptions
           disabled
