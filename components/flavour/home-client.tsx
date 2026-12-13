@@ -39,7 +39,7 @@ function mixHex(from: string, to: string, amount: number) {
 }
 
 export function HomeClient({ assorted, jars }: HomeClientProps) {
-  const [pos, setPos] = useState(9);
+  const [pos, setPos] = useState(0);
   const [touched, setTouched] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [spacing, setSpacing] = useState(96);
@@ -47,7 +47,7 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
   const heroRef = useRef<HTMLElement>(null);
   const fanRef = useRef<HTMLDivElement>(null);
   const pillsRef = useRef<HTMLDivElement>(null);
-  const posRef = useRef(9);
+  const posRef = useRef(0);
   const rafRef = useRef(0);
   const dragRef = useRef<{
     lastTime: number;
@@ -188,9 +188,9 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
 
   const jarByHandle = new Map(jars.map((jar) => [jar.handle, jar]));
   const hasJar = Boolean(flavour.jarHandle && jarByHandle.get(flavour.jarHandle));
-  const [jarAnim, setJarAnim] = useState(1);
-  const [lastJarHandle, setLastJarHandle] = useState(FLAVOURS[9].jarHandle ?? "");
-  const jarAnimRef = useRef(1);
+  const [jarAnim, setJarAnim] = useState(0);
+  const [lastJarHandle, setLastJarHandle] = useState("");
+  const jarAnimRef = useRef(0);
   const jarRafRef = useRef(0);
 
   if (hasJar && flavour.jarHandle && flavour.jarHandle !== lastJarHandle) {
