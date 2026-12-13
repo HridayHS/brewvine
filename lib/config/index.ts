@@ -58,7 +58,7 @@ export const shopConfig = {
     },
   },
   search: {
-    isEnabled: true,
+    isEnabled: false,
   },
   shopify: {
     events: {
