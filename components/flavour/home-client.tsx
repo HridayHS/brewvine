@@ -45,6 +45,7 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
     lastX: number;
     moved: number;
     pointerId: number;
+    startIndex: number;
     startPos: number;
     startX: number;
     velocity: number;
@@ -194,24 +195,20 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
           </p>
         </div>
 
-        <div className="relative z-10 grid flex-1 place-items-center px-5">
-          <h1 className="pointer-events-none absolute inset-x-0 top-[13%] md:top-[15%] z-0 text-[14vw] leading-[0.82] font-semibold tracking-[-0.04em] uppercase select-none md:text-[10vw]">
-            {flavour.name.split(" ").map((word, wordIndex) => (
-              <span
-                key={word}
-                className={
-                  wordIndex % 2 === 0 ? "block text-left pl-[5vw]" : "block pr-[5vw] text-right"
-                }
-              >
-                {word}
-              </span>
-            ))}
-          </h1>
+        <h1
+          className="pointer-events-none relative z-20 px-5 pt-4 text-center leading-[0.9] font-semibold tracking-[-0.04em] whitespace-nowrap uppercase select-none"
+          style={{
+            fontSize: `clamp(2.25rem, ${Math.min(10.5, 148 / flavour.name.length)}vw, 9.5rem)`,
+          }}
+        >
+          {flavour.name}
+        </h1>
 
+        <div className="relative z-10 grid flex-1 place-items-center px-5">
           {/* Sachet carousel — swipe or drag sideways */}
           <div
             ref={fanRef}
-            className={`relative z-10 mt-[20vh] h-[40svh] w-full touch-pan-y select-none md:mt-[8vh] md:h-[46svh] ${dragging ? "cursor-grabbing" : "cursor-grab"}`}
+            className={`relative z-10 h-[42svh] w-full touch-pan-y select-none md:h-[48svh] ${dragging ? "cursor-grabbing" : "cursor-grab"}`}
             role="tablist"
             aria-label="Swipe to choose a flavour"
             onKeyDown={(event) => {
@@ -234,6 +231,7 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
                 lastX: event.clientX,
                 moved: 0,
                 pointerId: event.pointerId,
+                startIndex: clamp(Math.round(posRef.current), 0, FLAVOURS.length - 1),
                 startPos: posRef.current,
                 startX: event.clientX,
                 velocity: 0,
@@ -251,12 +249,13 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
               drag.lastTime = now;
               drag.lastX = event.clientX;
               const raw = drag.startPos - dx / clamp(spacing * 2.4, 180, 340);
+              const bounded = clamp(raw, drag.startIndex - 1.15, drag.startIndex + 1.15);
               const resisted =
-                raw < 0
-                  ? raw * 0.35
-                  : raw > FLAVOURS.length - 1
-                    ? FLAVOURS.length - 1 + (raw - (FLAVOURS.length - 1)) * 0.35
-                    : raw;
+                bounded < 0
+                  ? bounded * 0.35
+                  : bounded > FLAVOURS.length - 1
+                    ? FLAVOURS.length - 1 + (bounded - (FLAVOURS.length - 1)) * 0.35
+                    : bounded;
               moveTo(resisted);
             }}
             onPointerUp={(event) => {
@@ -265,15 +264,19 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
               dragRef.current = null;
               setDragging(false);
               suppressClickRef.current = drag.moved > 6;
-              const momentum = clamp(drag.velocity, -5, 5) * 0.07;
+              const step =
+                Math.abs(posRef.current - drag.startIndex) > 0.18 || Math.abs(drag.velocity) > 0.6
+                  ? Math.sign(posRef.current - drag.startIndex || drag.velocity)
+                  : 0;
               springTo(
-                clamp(Math.round(posRef.current + momentum), 0, FLAVOURS.length - 1),
-                clamp(drag.velocity, -8, 8),
+                clamp(drag.startIndex + step, 0, FLAVOURS.length - 1),
+                clamp(drag.velocity, -2.5, 2.5),
               );
             }}
           >
             {FLAVOURS.map((item, index) => {
-              const offset = index - pos;
+              const offset =
+                ((index - pos + FLAVOURS.length * 1.5) % FLAVOURS.length) - FLAVOURS.length / 2;
               const distance = Math.abs(offset);
               const spread = Math.sign(offset) * Math.pow(distance, 0.85) * spacing;
               const rotate = clamp(offset * 5, -24, 24);
@@ -294,8 +297,11 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
                       distance < 0.5
                         ? "drop-shadow(0 40px 50px rgb(0 0 0 / 0.45))"
                         : "drop-shadow(0 18px 24px rgb(0 0 0 / 0.3)) saturate(0.85)",
+                    opacity: clamp(1 - (distance - 2.3) / 1.2, 0, 1),
+                    pointerEvents: distance > 2.5 ? "none" : "auto",
                     transform: `translateX(calc(-50% + ${spread}px + ${tilt.x * (distance < 0.5 ? 14 : 6)}px)) translateY(${Math.min(distance * 14, 70) - Math.max(0, 1 - distance) * 18}px) rotate(${rotate + tilt.x * 4}deg) scale(${scale})`,
-                    transition: "filter 400ms ease",
+                    transition: "filter 400ms ease, opacity 300ms ease",
+                    visibility: distance > 3.6 ? "hidden" : "visible",
                     zIndex: Math.round(20 - distance * 2),
                   }}
                 >
@@ -356,14 +362,17 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
 
       {/* THE BOX */}
       <section className="px-5 py-24 md:px-10 md:py-36">
-        <div data-reveal className="reveal relative overflow-hidden rounded-3xl">
+        <div
+          data-reveal
+          className="reveal relative mx-auto w-[min(72rem,93svh)] max-w-full overflow-hidden rounded-3xl bg-[#17100b]"
+        >
           <Image
             src="/images/assorted-box.jpg"
             alt="Brewvine assorted sachet box, 30 sachets"
             width={1390}
             height={1270}
             sizes="100vw"
-            className="max-h-[80svh] w-full object-cover"
+            className="h-auto w-full object-contain"
           />
           {assorted ? (
             <Link
@@ -378,7 +387,7 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
       </section>
 
       {/* FLAVOUR INDEX */}
-      <section aria-label="All ten flavours" className="pb-24 md:pb-36">
+      <section aria-label="All ten flavours" className="pb-16 md:pb-24">
         <div>
           {FLAVOURS.map((item, index) => (
             <button
@@ -388,13 +397,13 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
                 pick(index);
                 heroRef.current?.scrollIntoView({ behavior: "smooth" });
               }}
-              className="group relative flex w-full cursor-pointer items-center gap-5 overflow-hidden px-5 py-4 text-left transition-[padding] duration-500 hover:py-7 md:gap-10 md:px-10"
+              className="group relative grid w-full cursor-pointer grid-cols-[1fr_auto_1fr] items-center gap-4 overflow-hidden px-5 py-3 text-left md:gap-10 md:px-10 md:py-4"
               style={{ backgroundColor: item.bg, color: item.ink }}
             >
-              <span className="flex-1 text-4xl font-semibold tracking-[-0.03em] uppercase transition-transform duration-500 group-hover:translate-x-3 md:text-7xl">
+              <span className="text-[1.35rem] leading-[0.95] font-semibold tracking-[-0.03em] uppercase transition-transform duration-500 group-hover:translate-x-3 sm:text-4xl md:text-6xl">
                 {item.name}
               </span>
-              <span className="relative block h-20 w-10 shrink-0 rotate-6 transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-125 sm:block md:h-32 md:w-16">
+              <span className="relative block h-24 w-12 shrink-0 rotate-3 transition-transform duration-500 group-hover:-rotate-3 group-hover:scale-110 md:h-36 md:w-[4.5rem]">
                 <Image
                   src={item.image}
                   alt=""
@@ -403,13 +412,19 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
                   className="object-contain drop-shadow-[0_16px_20px_rgb(0_0_0/0.35)]"
                 />
               </span>
+              <span
+                aria-hidden="true"
+                className="justify-self-end text-2xl opacity-50 transition-all duration-500 group-hover:translate-x-1 group-hover:opacity-100 md:text-4xl"
+              >
+                →
+              </span>
             </button>
           ))}
         </div>
       </section>
 
       {/* JARS TEASER */}
-      <section className="grid gap-10 px-5 pb-28 md:px-10">
+      <section className="grid gap-10 px-5 pb-16 md:px-10">
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
           {FLAVOURS.filter((item) => item.jarHandle).map((item) => {
             const jar = jarByHandle.get(item.jarHandle ?? "");
@@ -419,22 +434,23 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
                 href={jar ? `/products/${jar.handle}` : "/jars"}
                 prefetch={true}
                 data-reveal
-                className="reveal group relative grid gap-2 overflow-hidden rounded-3xl p-6"
+                className="reveal group relative grid min-w-0 gap-2 overflow-hidden rounded-3xl p-6"
                 style={{ backgroundColor: item.bg, color: item.ink }}
               >
-                <span className="text-2xl font-semibold tracking-tight uppercase md:text-4xl">
+                <span className="min-h-[2.1em] text-2xl leading-[1.02] font-semibold tracking-tight uppercase md:text-4xl">
                   {item.name}
                 </span>
                 <span className="text-sm opacity-80">
                   {jar ? jar.price : ""} {item.jarHandle?.includes("50-gms") ? "· 50g" : "· 100g"}
                 </span>
-                <span className="relative mx-auto aspect-square w-full max-w-72">
+                <span className="relative mx-auto flex h-52 w-full items-end justify-center overflow-hidden md:h-72">
                   <Image
                     src={JAR_CUTOUTS[item.jarHandle ?? ""] ?? item.image}
                     alt={`${item.name} jar`}
-                    fill
+                    width={900}
+                    height={900}
                     sizes="100vw"
-                    className="object-contain transition-transform duration-700 ease-out group-hover:-translate-y-3 group-hover:rotate-[-3deg] group-hover:scale-105"
+                    className="h-full w-auto max-w-none flex-none object-contain object-bottom transition-transform duration-700 ease-out group-hover:-translate-y-3 group-hover:rotate-[-3deg] group-hover:scale-105"
                   />
                 </span>
               </Link>

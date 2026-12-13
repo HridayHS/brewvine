@@ -1,4 +1,5 @@
 import { cn } from "cn";
+import Image from "next/image";
 
 import { MenuLink } from "@/components/nav/menu-link";
 import { Container } from "@/components/ui/container";
@@ -17,14 +18,18 @@ export async function Footer() {
   const policies = await getShopPolicies({}).catch(() => []);
   return (
     <footer className="overflow-hidden bg-black text-white">
-      <p
-        aria-hidden="true"
-        className="px-2 pt-16 text-center text-[13.5vw] leading-[0.8] font-semibold tracking-[-0.04em] uppercase select-none"
-      >
-        Brewvine
-      </p>
+      <div className="flex justify-center px-5 pt-14">
+        <Image
+          src="/brewvine-logo-white.svg"
+          alt="Brewvine"
+          width={1060}
+          height={200}
+          sizes="100vw"
+          className="h-auto w-[min(72vw,56rem)]"
+        />
+      </div>
       {/* pb-22 clears the fixed agent ActionBar pill when it renders */}
-      <Container className={cn("pt-20 pb-10", shopConfig.agent.isEnabled && "pb-22")}>
+      <Container className={cn("pt-8 pb-8", shopConfig.agent.isEnabled && "pb-22")}>
         <Sections className="gap-10">
           {items.length > 0 && <FooterMenu items={items} />}
           <div className="flex flex-col sm:flex-row items-center justify-between gap-5">

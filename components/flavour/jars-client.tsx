@@ -77,16 +77,17 @@ export function JarsClient({ jars }: JarsClientProps) {
                       className="absolute -top-16 -right-16 size-56 rounded-full blur-3xl transition-transform duration-700 group-hover:scale-150"
                       style={{ backgroundColor: `${item.accent}44` }}
                     />
-                    <span className="relative text-4xl font-semibold tracking-[-0.03em] uppercase">
+                    <span className="relative min-h-[2.1em] text-4xl leading-[1.02] font-semibold tracking-[-0.03em] uppercase">
                       {item.name}
                     </span>
-                    <span className="relative mx-auto aspect-square w-full max-w-80">
+                    <span className="relative mx-auto flex h-72 w-full items-end justify-center overflow-hidden md:h-80">
                       <Image
                         src={JAR_CUTOUTS[item.jarHandle ?? ""] ?? item.image}
                         alt={`${item.name} jar`}
-                        fill
+                        width={900}
+                        height={900}
                         sizes="100vw"
-                        className="object-contain drop-shadow-[0_30px_35px_rgb(0_0_0/0.4)] transition-transform duration-700 ease-out group-hover:-translate-y-4 group-hover:rotate-[-3deg] group-hover:scale-105"
+                        className="h-full w-auto max-w-none flex-none object-contain object-bottom drop-shadow-[0_30px_35px_rgb(0_0_0/0.4)] transition-transform duration-700 ease-out group-hover:-translate-y-4 group-hover:rotate-[-3deg] group-hover:scale-105"
                       />
                     </span>
                     <span className="relative text-lg font-semibold">

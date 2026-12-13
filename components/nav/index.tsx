@@ -9,15 +9,13 @@ import { NavAccount, NavAccountFallback } from "./account";
 import { CartIcon, CartIconFallback } from "./cart";
 import { NavCategories } from "./categories";
 import { SearchModal } from "./search-modal";
+import { NavShell } from "./shell-client";
 
 export function Nav() {
   return (
     <ViewTransition name="storefront-nav" default="none">
-      <nav
-        className="sticky top-0 z-30 w-full bg-black/25 text-white backdrop-blur-md pt-[env(safe-area-inset-top,0px)]"
-        id="nav-outer"
-      >
-        <Container className="relative flex min-h-16 flex-wrap items-center gap-2.5 md:h-16 md:flex-nowrap md:gap-5">
+      <NavShell>
+        <Container className="relative flex min-h-16 flex-wrap items-center gap-2.5 px-5 md:h-16 md:flex-nowrap md:gap-5 md:px-10">
           <NavCategories />
 
           <div className="flex items-center gap-5 ml-auto">
@@ -40,7 +38,7 @@ export function Nav() {
             </Suspense>
           </div>
         </Container>
-      </nav>
+      </NavShell>
     </ViewTransition>
   );
 }
