@@ -113,15 +113,49 @@ export function JarsClient({ jars }: JarsClientProps) {
         <Link
           href="/"
           prefetch={true}
-          className="group flex flex-wrap items-center justify-between gap-6 rounded-3xl border border-current/30 p-8 transition-transform duration-500 hover:scale-[1.01] md:p-12"
+          className="group relative grid gap-8 overflow-hidden rounded-3xl p-8 transition-colors duration-700 md:grid-cols-2 md:items-center md:p-12"
+          style={{ backgroundColor: active.deep, color: active.ink }}
         >
-          <span className="text-4xl font-semibold tracking-[-0.03em] uppercase md:text-6xl">
-            Not sure yet?
-            <br />
-            Taste all ten.
+          <span aria-hidden="true" className="grain pointer-events-none absolute inset-0" />
+          <span className="relative grid gap-5">
+            <span className="text-5xl leading-[0.9] font-semibold tracking-[-0.03em] uppercase md:text-7xl">
+              Not sure yet?
+              <br />
+              Taste all ten.
+            </span>
+            <span className="text-base opacity-80">
+              30 sachets · 3 of every flavour · no added sugar
+            </span>
+            <span
+              className="inline-flex w-fit items-center gap-3 rounded-full px-7 py-4 text-sm font-semibold tracking-wide uppercase transition-transform duration-300 group-hover:scale-105"
+              style={{ backgroundColor: active.ink, color: active.deep }}
+            >
+              Get the box →
+            </span>
           </span>
-          <span className="relative h-40 w-20 rotate-6 transition-transform duration-500 group-hover:-rotate-6">
-            <Image src={active.image} alt="" fill sizes="100vw" className="object-contain" />
+          <span className="relative block h-56 w-full md:h-80" aria-hidden="true">
+            {FLAVOURS.map((item, index) => {
+              const offset = index - (FLAVOURS.length - 1) / 2;
+              return (
+                <span
+                  key={item.slug}
+                  className="absolute bottom-0 aspect-[1/2] h-full"
+                  style={{
+                    left: `calc(50% + ${offset * 8.5}%)`,
+                    transform: `translateX(-50%) translateY(${Math.abs(offset) * 6}px) rotate(${offset * 4}deg)`,
+                    zIndex: 10 - Math.round(Math.abs(offset)),
+                  }}
+                >
+                  <Image
+                    src={item.image}
+                    alt=""
+                    fill
+                    sizes="100vw"
+                    className="object-contain drop-shadow-[0_24px_28px_rgb(0_0_0/0.45)] transition-transform duration-500 ease-out group-hover:-translate-y-3"
+                  />
+                </span>
+              );
+            })}
           </span>
         </Link>
       </section>
