@@ -203,16 +203,8 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
         />
         <div aria-hidden="true" className="grain pointer-events-none absolute inset-0" />
 
-        <div className="relative z-10 flex items-start justify-end px-5 pt-20 text-[11px] font-semibold tracking-[0.28em] uppercase md:px-10 md:pt-24">
-          <p className="text-right">
-            10 flavours
-            <br />
-            30 sachets
-          </p>
-        </div>
-
         <h1
-          className="pointer-events-none relative z-20 px-5 pt-4 text-center leading-[0.9] font-semibold tracking-[-0.04em] whitespace-nowrap uppercase select-none"
+          className="pointer-events-none relative z-20 px-5 pt-24 text-center leading-[0.9] font-semibold tracking-[-0.04em] whitespace-nowrap uppercase select-none md:pt-28"
           style={{
             fontSize: `clamp(2.25rem, ${Math.min(10.5, 148 / flavour.name.length)}vw, 9.5rem)`,
           }}
