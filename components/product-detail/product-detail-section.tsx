@@ -108,7 +108,7 @@ function ProductMediaArea({
         otherImages={product.images}
         videos={product.videos}
         title={product.title}
-        className="lg:col-span-6"
+        className="lg:sticky lg:top-20 lg:col-span-7"
       />
     );
   }
@@ -119,7 +119,7 @@ function ProductMediaArea({
       otherImages={getSharedImages(product.images, product.options)}
       videos={product.videos}
       title={product.title}
-      className="lg:col-span-6"
+      className="lg:sticky lg:top-20 lg:col-span-7"
       desktopSlot={
         // Color image is the LCP slot; a pulsing skeleton flashes harder than an empty image canvas.
         <Suspense fallback={<div className="aspect-square w-full" />}>
@@ -184,13 +184,15 @@ function ProductInfoArea({
   const hasOptions = options.some((option) => option.values.length > 1);
   const hasStaticHeaderPrice = product.hasUniformPricing && product.hasUniformUnitPricing;
   return (
-    <div className="grid gap-10 lg:sticky lg:top-20 lg:col-span-4">
+    <div className="grid gap-8 lg:sticky lg:top-20 lg:col-span-3">
       <div
         className="grid data-[uniform-price=true]:gap-10"
         data-uniform-price={hasStaticHeaderPrice}
       >
-        <div data-slot="product-info-header">
-          <h1 className="text-foreground text-3xl">{product.title}</h1>
+        <div data-slot="product-info-header" className="flex items-start justify-between gap-6">
+          <h1 className="text-foreground max-w-[55%] text-sm font-semibold uppercase leading-6 tracking-wider">
+            {product.title}
+          </h1>
           {product.hasUniformPricing ? (
             <ProductPrice
               amount={product.priceRange.minVariantPrice.amount}
@@ -199,6 +201,7 @@ function ProductInfoArea({
               unitPrice={
                 product.hasUniformUnitPricing ? product.defaultVariant?.unitPrice : undefined
               }
+              className="justify-items-end"
             />
           ) : null}
         </div>
@@ -441,18 +444,18 @@ function BuyButtonsFallback({
         {shopConfig.pdp.quantityPicker.isEnabled ? (
           <QuantityPickerFallback value={constraints.min} />
         ) : null}
-        <div className="flex h-12 min-w-40 flex-1 items-center justify-center rounded-lg bg-primary text-sm font-medium text-primary-foreground">
+        <div className="flex h-12 min-w-40 flex-1 items-center justify-center border border-foreground text-xs font-medium uppercase tracking-[0.15em] text-foreground">
           {showLabel ? (allInStock ? "Add to Cart" : "Out of Stock") : null}
         </div>
       </div>
       {shopConfig.pdp.buyWithShop.isEnabled && !selectedPlan && !variant?.requiresSellingPlan ? (
         <div
           className={cn(
-            "flex h-12 items-center justify-center rounded-lg bg-shop px-4 text-white",
+            "flex h-12 items-center justify-center bg-foreground px-4 text-xs font-medium uppercase tracking-[0.15em] text-background",
             !allInStock && "invisible",
           )}
         >
-          <BuyWithShopLogo aria-hidden="true" className="h-auto w-24.5" />
+          Buy now
         </div>
       ) : null}
     </div>
@@ -462,7 +465,7 @@ function BuyButtonsFallback({
 export function ProductDetailSkeleton() {
   return (
     <div aria-busy="true" className="grid gap-10 lg:grid-cols-10 lg:items-start lg:gap-5">
-      <div className="lg:col-span-6">
+      <div className="lg:sticky lg:top-20 lg:col-span-7">
         {/* Media blocks stay static; a pulsing skeleton in the LCP slot flashes harder than an empty image canvas. */}
         <div className="grid gap-5 lg:hidden">
           <div className="-mx-5 aspect-square w-[calc(100%+2.5rem)] bg-accent" />

@@ -36,9 +36,9 @@ export const shopConfig = {
     },
   },
   localization: {
-    country: "US",
+    country: "IN",
     language: "EN",
-    locale: "en-US" as const,
+    locale: "en-IN" as const,
   },
   pdp: {
     bundles: {
@@ -48,13 +48,13 @@ export const shopConfig = {
       isEnabled: true,
     },
     complementaryProducts: {
-      isEnabled: true,
+      isEnabled: false,
     },
     quantityPicker: {
-      isEnabled: true,
+      isEnabled: false,
     },
     relatedProducts: {
-      isEnabled: true,
+      isEnabled: false,
     },
   },
   redirects: {
@@ -77,9 +77,8 @@ export const shopConfig = {
     },
   },
   site: {
-    description:
-      "A Storefront Built on Vercel Shop. Agent-ready commerce, powered by Shopify, Next, and Eve.",
-    name: "Vercel Shop",
+    description: "Brewvine flavoured instant coffee. Direct products, nothing else.",
+    name: "Brewvine",
     url: defaultUrl,
   },
 } satisfies ShopConfig;

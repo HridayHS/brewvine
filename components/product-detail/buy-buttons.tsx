@@ -24,8 +24,6 @@ import type {
   SellingPlanAllocation,
 } from "@/lib/product/types";
 
-import { BuyWithShopLogo } from "./buy-with-shop-logo";
-
 interface BuyButtonsProps {
   availableForSale?: boolean;
   buyWithShop?: boolean;
@@ -179,7 +177,8 @@ export function BuyButtons({
             missingRequiredPlan ||
             pending
           }
-          className="h-12 min-w-40 flex-1 justify-center data-[selection-unresolved=true]:disabled:opacity-100"
+          variant="outline"
+          className="h-12 min-w-40 flex-1 justify-center rounded-none border-foreground bg-transparent text-xs font-medium uppercase tracking-[0.15em] text-foreground shadow-none hover:bg-secondary data-[selection-unresolved=true]:disabled:opacity-100"
         >
           {getButtonText()}
         </Button>
@@ -188,9 +187,9 @@ export function BuyButtons({
         <a
           aria-busy={isBuyingNow || undefined}
           aria-disabled={buyNowUrl ? undefined : true}
-          aria-label="Buy with Shop Pay"
+          aria-label="Buy now"
           className={cn(
-            "flex h-12 w-full cursor-pointer items-center justify-center rounded-lg bg-shop px-4 text-white transition-colors hover:bg-shop/85 aria-busy:pointer-events-none aria-disabled:cursor-not-allowed aria-disabled:opacity-50 data-[selection-unresolved=true]:aria-disabled:opacity-100",
+            "flex h-12 w-full cursor-pointer items-center justify-center bg-foreground px-4 text-xs font-medium uppercase tracking-[0.15em] text-background transition-colors hover:bg-foreground/90 aria-busy:pointer-events-none aria-disabled:cursor-not-allowed aria-disabled:opacity-50 data-[selection-unresolved=true]:aria-disabled:opacity-100",
             !availableForSale && "invisible",
           )}
           data-selection-unresolved={isSelectionUnresolved}
@@ -204,14 +203,7 @@ export function BuyButtons({
           }}
           rel="nofollow"
         >
-          {isBuyingNow ? (
-            <Loader2 className="size-4 animate-spin" />
-          ) : (
-            <>
-              <span className="sr-only">Buy with</span>
-              <BuyWithShopLogo aria-hidden="true" className="h-auto w-24.5" />
-            </>
-          )}
+          {isBuyingNow ? <Loader2 className="size-4 animate-spin" /> : "Buy now"}
         </a>
       ) : null}
     </form>

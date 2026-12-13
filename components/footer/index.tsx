@@ -16,18 +16,21 @@ export async function Footer() {
   const items: MenuItem[] = [];
   const policies = await getShopPolicies({}).catch(() => []);
   return (
-    <footer>
+    <footer className="bg-foreground text-background">
       {/* pb-22 clears the fixed agent ActionBar pill when it renders */}
       <Container className={cn("pt-20 pb-10", shopConfig.agent.isEnabled && "pb-22")}>
         <Sections className="gap-10">
           {items.length > 0 && <FooterMenu items={items} />}
+          <p className="text-center text-sm font-semibold uppercase tracking-[0.35em] sm:text-left">
+            Brewvine
+          </p>
           <div className="flex flex-col sm:flex-row items-center justify-between gap-5">
             <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 sm:justify-start">
               {policies.map((policy) => (
                 <Link
                   key={policy.handle}
                   href={`/policies/${policy.handle}`}
-                  className="cursor-pointer text-sm text-muted-foreground transition-colors hover:text-foreground"
+                  className="cursor-pointer text-sm text-background/70 transition-colors hover:text-background"
                 >
                   {policy.title}
                 </Link>

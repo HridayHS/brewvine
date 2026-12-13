@@ -21,7 +21,7 @@ import { shopConfig } from "@/lib/config";
 export const ensureStatic = "prefetch";
 
 export const viewport: Viewport = {
-  themeColor: "#ffffff",
+  themeColor: "#F6F1E9",
 };
 
 const geistSans = Geist({

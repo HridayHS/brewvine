@@ -40,7 +40,14 @@ export function formatCurrencySymbol(
 }
 
 export function formatPrice(money: Money, locale: string = shopConfig.localization.locale): string {
-  return formatMoney(money, { locale }).localizedString;
+  const value = Number(money.amount);
+  if (!Number.isInteger(value)) return formatMoney(money, { locale }).localizedString;
+  return new Intl.NumberFormat(locale, {
+    currency: money.currencyCode,
+    maximumFractionDigits: 0,
+    minimumFractionDigits: 0,
+    style: "currency",
+  }).format(value);
 }
 
 export function formatUnitPrice(
