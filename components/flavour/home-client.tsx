@@ -187,6 +187,7 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
   }, []);
 
   const jarByHandle = new Map(jars.map((jar) => [jar.handle, jar]));
+  const hasJar = Boolean(flavour.jarHandle && jarByHandle.get(flavour.jarHandle));
 
   return (
     <div className="w-full overflow-x-clip bg-black text-white">
@@ -224,23 +225,6 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
         </h1>
 
         <div className="relative z-10 grid flex-1 place-items-center px-5">
-          {([-1, 1] as const).map((direction) => (
-            <button
-              key={direction}
-              type="button"
-              aria-label={direction < 0 ? "Previous flavour" : "Next flavour"}
-              onClick={() => pick(active + direction)}
-              className="absolute top-1/2 z-30 grid h-12 w-12 -translate-y-1/2 cursor-pointer place-items-center rounded-full text-2xl font-semibold shadow-lg transition-transform hover:scale-110 active:scale-95 md:h-14 md:w-14"
-              style={{
-                backgroundColor: colours.ink,
-                color: colours.bg,
-                left: direction < 0 ? 12 : undefined,
-                right: direction > 0 ? 12 : undefined,
-              }}
-            >
-              {direction < 0 ? "‹" : "›"}
-            </button>
-          ))}
           {/* Sachet carousel — swipe or drag sideways */}
           <div
             ref={fanRef}
@@ -376,15 +360,15 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
               </button>
             ))}
           </div>
-          <div className="flex items-stretch justify-between gap-2 md:gap-3">
+          <div className="flex w-full items-stretch gap-[2px]">
             {assorted ? (
               <Link
                 href={`/products/${assorted.handle}`}
                 prefetch={true}
-                className="group inline-flex shrink-0 flex-col items-start gap-0.5 rounded-[2rem] px-4 py-3.5 md:px-6 leading-tight transition-transform duration-300 hover:scale-105 active:scale-95"
+                className={`group flex min-w-0 flex-1 basis-0 flex-col items-center justify-center gap-0.5 px-2 py-3.5 leading-tight transition-[filter] duration-300 hover:brightness-110 active:brightness-95 md:px-6 ${hasJar ? "rounded-l-[2rem] rounded-r-md" : "rounded-[2rem]"}`}
                 style={{ backgroundColor: colours.ink, color: colours.bg }}
               >
-                <span className="inline-flex items-center gap-2 text-[13px] font-semibold md:text-sm tracking-wide whitespace-nowrap uppercase">
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide whitespace-nowrap uppercase md:gap-2 md:text-sm">
                   Get the box · {assorted.price}
                   <span
                     aria-hidden="true"
@@ -393,16 +377,16 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
                     →
                   </span>
                 </span>
-                <span className="text-[11px] font-medium tracking-wide opacity-70">
+                <span className="text-[11px] font-medium tracking-wide whitespace-nowrap opacity-70">
                   30 sachets · 10 flavours
                 </span>
               </Link>
             ) : null}
-            {flavour.jarHandle && jarByHandle.get(flavour.jarHandle) ? (
+            {hasJar && flavour.jarHandle ? (
               <Link
                 href={`/products/${flavour.jarHandle}`}
                 prefetch={true}
-                className="group ml-auto inline-flex shrink-0 items-center justify-center gap-2 rounded-[2rem] px-3.5 py-3.5 text-[13px] md:px-6 md:text-sm font-semibold tracking-wide whitespace-nowrap uppercase transition-transform duration-300 hover:scale-105 active:scale-95"
+                className="group flex min-w-0 flex-1 basis-0 items-center justify-center gap-1.5 rounded-l-md rounded-r-[2rem] px-2 py-3.5 text-xs font-semibold tracking-wide whitespace-nowrap uppercase transition-[filter] duration-300 hover:brightness-110 active:brightness-95 md:gap-2 md:px-6 md:text-sm"
                 style={{ backgroundColor: colours.ink, color: colours.bg }}
               >
                 Get {flavour.jarHandle.includes("50-gms") ? "50g" : "100g"} jar
