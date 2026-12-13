@@ -233,10 +233,10 @@ export function EmblaDemoClient({ assorted, jars }: EmblaDemoClientProps) {
         {flavour.name}
       </h1>
 
-      <div className="relative z-10 grid flex-1 place-items-center px-5">
+      <div className="relative z-10 grid flex-1 place-items-center">
         <div
           ref={emblaRef}
-          className="-my-[7svh] h-[60svh] w-full cursor-grab overflow-hidden active:cursor-grabbing md:h-[62svh]"
+          className="-my-[14svh] h-[74svh] w-full cursor-grab overflow-hidden active:cursor-grabbing md:-my-[15svh] md:h-[78svh]"
         >
           <div className="flex h-full touch-pan-y items-center">
             {FLAVOURS.map((item, index) => (

@@ -6,13 +6,10 @@ import { Suspense } from "react";
 
 import { Link } from "@/components/ui/link";
 
-const LINKS = [
-  { href: "/", label: "Sachets" },
-  { href: "/jars", label: "Jars" },
-] as const;
-
 function CategoriesInner() {
   const pathname = usePathname();
+  const link =
+    pathname === "/jars" ? { href: "/", label: "Sachets" } : { href: "/jars", label: "Jars" };
   return (
     <>
       <Link
@@ -30,20 +27,13 @@ function CategoriesInner() {
           priority
         />
       </Link>
-      <div className="flex items-center gap-3 md:gap-8">
-        {LINKS.map((link) => (
-          <Link
-            key={link.href}
-            href={link.href}
-            className={
-              pathname === link.href
-                ? "text-[10px] font-semibold tracking-[0.14em] uppercase md:text-[11px] md:tracking-[0.2em]"
-                : "text-[10px] tracking-[0.14em] uppercase opacity-60 transition-opacity hover:opacity-100 md:text-[11px] md:tracking-[0.2em]"
-            }
-          >
-            {link.label}
-          </Link>
-        ))}
+      <div className="flex items-center">
+        <Link
+          href={link.href}
+          className="text-[10px] font-semibold tracking-[0.14em] uppercase transition-opacity hover:opacity-70 md:text-[11px] md:tracking-[0.2em]"
+        >
+          {link.label}
+        </Link>
       </div>
     </>
   );
