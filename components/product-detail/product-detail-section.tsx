@@ -92,7 +92,7 @@ export async function ProductMediaShell({ handle }: { handle: string }) {
     <div className="lg:sticky lg:top-0 lg:col-span-7 lg:flex lg:h-screen lg:items-center lg:justify-center">
       {image ? (
         <ViewTransition name={`product-${handle}`} share="morph" default="none">
-          <div className="relative aspect-[5/4] w-full bg-[#f7f3ea] lg:max-w-[calc(82vh*5/4)]">
+          <div className="relative aspect-[5/4] w-full bg-black lg:max-w-[calc(82vh*5/4)]">
             <Image
               src={image.url}
               alt={image.altText ?? product.title}
@@ -104,7 +104,7 @@ export async function ProductMediaShell({ handle }: { handle: string }) {
           </div>
         </ViewTransition>
       ) : (
-        <div className="aspect-[5/4] w-full bg-[#f7f3ea] lg:max-w-[calc(82vh*5/4)]" />
+        <div className="aspect-[5/4] w-full bg-black lg:max-w-[calc(82vh*5/4)]" />
       )}
     </div>
   );

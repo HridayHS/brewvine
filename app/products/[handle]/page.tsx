@@ -102,7 +102,7 @@ export default function ProductPage({ params, searchParams }: PageProps<"/produc
             fallback={
               <div aria-busy="true" className="grid gap-10 lg:grid-cols-10 lg:items-start lg:gap-5">
                 <div className="lg:sticky lg:top-0 lg:col-span-7 lg:flex lg:h-screen lg:items-center lg:justify-center">
-                  <div className="aspect-[5/4] w-full bg-[#f7f3ea] lg:max-w-[calc(82vh*5/4)]" />
+                  <div className="aspect-[5/4] w-full bg-black lg:max-w-[calc(82vh*5/4)]" />
                 </div>
                 <ProductDetailSkeleton />
               </div>
@@ -126,7 +126,7 @@ async function ProductShell({
       <Suspense
         fallback={
           <div className="lg:sticky lg:top-0 lg:col-span-7 lg:flex lg:h-screen lg:items-center lg:justify-center">
-            <div className="aspect-[5/4] w-full bg-[#f7f3ea] lg:max-w-[calc(82vh*5/4)]" />
+            <div className="aspect-[5/4] w-full bg-black lg:max-w-[calc(82vh*5/4)]" />
           </div>
         }
       >

@@ -47,27 +47,27 @@
 
 :root {
   --radius: 0.625rem;
-  --background: #f6f1e9;
-  --foreground: #201713;
-  --card: #fffdf9;
-  --card-foreground: #201713;
-  --popover: #fffdf9;
-  --popover-foreground: #201713;
-  --primary: #201713;
-  --primary-foreground: #f6f1e9;
-  --secondary: #efe7da;
-  --secondary-foreground: #201713;
-  --muted: #efe7da;
-  --muted-foreground: #756355;
-  --accent: #efe7da;
-  --accent-foreground: #201713;
+  --background: #000000;
+  --foreground: #ffffff;
+  --card: #0a0a0a;
+  --card-foreground: #ffffff;
+  --popover: #0a0a0a;
+  --popover-foreground: #ffffff;
+  --primary: #ffffff;
+  --primary-foreground: #000000;
+  --secondary: #1a1a1a;
+  --secondary-foreground: #ffffff;
+  --muted: #141414;
+  --muted-foreground: #a3a3a3;
+  --accent: #1a1a1a;
+  --accent-foreground: #ffffff;
   --destructive: #cc0001;
   --destructive-foreground: #f4f4f4;
   --positive: #00ba5a;
   --positive-foreground: #ffffff;
-  --border: #ddd2c2;
-  --input: #ddd2c2;
-  --ring: #b56b32;
+  --border: #262626;
+  --input: #262626;
+  --ring: #a3a3a3;
 }
 
 @layer components {

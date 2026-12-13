@@ -86,19 +86,19 @@ export function Catalogue({ products }: { products: CatalogueProduct[] }) {
               >
                 {product.image ? (
                   <ViewTransition name={`product-${product.handle}`} share="morph" default="none">
-                    <div className="relative aspect-[5/4] w-full bg-[#f7f3ea]">
+                    <div className="relative aspect-[5/4] w-full bg-black">
                       <Image
                         src={CUSTOM_IMAGES[product.handle] ?? product.image}
                         alt={product.title}
                         fill
                         sizes="100vw"
                         loading={index < 3 ? "eager" : "lazy"}
-                        className="object-contain"
+                        className="object-cover"
                       />
                     </div>
                   </ViewTransition>
                 ) : (
-                  <div className="aspect-[5/4] w-full bg-[#f7f3ea]" />
+                  <div className="aspect-[5/4] w-full bg-black" />
                 )}
               </Link>
             );

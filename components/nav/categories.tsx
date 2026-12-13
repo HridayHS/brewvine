@@ -27,7 +27,7 @@ function CategoriesInner() {
         aria-label="Brewvine home"
       >
         <Image
-          src="/brewvine-logo.svg"
+          src="/brewvine-logo-white.svg"
           alt="Brewvine"
           width={106}
           height={20}
