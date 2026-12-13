@@ -53,13 +53,13 @@ export function Catalogue({ products }: { products: CatalogueProduct[] }) {
           NOTHING HERE YET
         </p>
       ) : (
-        <div className="grid grid-cols-2 gap-px border border-border bg-border lg:grid-cols-4">
+        <div className="grid grid-cols-2 border-l border-t border-border lg:grid-cols-4">
           {visible.map((product, index) => (
             <Link
               key={`${tab}-${product.id}`}
               href={`/products/${product.handle}`}
               prefetch={true}
-              className="animate-rise-in grid gap-3 bg-background p-3"
+              className="animate-rise-in grid gap-3 border-b border-r border-border bg-background p-3"
               style={{ animationDelay: `${index * 60}ms` }}
             >
               <ViewTransition name={`product-${product.handle}`} share="morph" default="none">
