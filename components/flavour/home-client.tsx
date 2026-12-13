@@ -16,6 +16,14 @@ function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
 }
 
+const COUNT = FLAVOURS.length;
+
+// Position is unbounded so the carousel loops forever; only the
+// flavour lookup wraps.
+function wrapIndex(value: number) {
+  return ((value % COUNT) + COUNT) % COUNT;
+}
+
 function mixHex(from: string, to: string, amount: number) {
   const parse = (hex: string) => [
     parseInt(hex.slice(1, 3), 16),
@@ -51,11 +59,11 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
     velocity: number;
   } | null>(null);
   const suppressClickRef = useRef(false);
-  const active = clamp(Math.round(pos), 0, FLAVOURS.length - 1);
+  const active = wrapIndex(Math.round(pos));
   const flavour = FLAVOURS[active];
-  const lower = clamp(Math.floor(pos), 0, FLAVOURS.length - 1);
-  const upper = Math.min(lower + 1, FLAVOURS.length - 1);
-  const blend = clamp(pos - lower, 0, 1);
+  const lower = wrapIndex(Math.floor(pos));
+  const upper = wrapIndex(Math.floor(pos) + 1);
+  const blend = pos - Math.floor(pos);
   const colours = {
     accent: mixHex(FLAVOURS[lower].accent, FLAVOURS[upper].accent, blend),
     bg: mixHex(FLAVOURS[lower].bg, FLAVOURS[upper].bg, blend),
@@ -88,7 +96,7 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
           }
         }
         if (Math.abs(target - current) < 0.001 && Math.abs(speed) < 0.01) {
-          moveTo(target);
+          moveTo(wrapIndex(target));
           return;
         }
         moveTo(current);
@@ -102,7 +110,9 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
   const pick = useCallback(
     (index: number) => {
       setTouched(true);
-      springTo(index);
+      const current = Math.round(posRef.current);
+      const delta = wrapIndex(wrapIndex(index) - current + COUNT / 2) - COUNT / 2;
+      springTo(current + delta);
     },
     [springTo],
   );
@@ -110,8 +120,7 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
   useEffect(() => {
     if (touched) return;
     const id = setInterval(() => {
-      const current = Math.round(posRef.current);
-      springTo(current >= FLAVOURS.length - 1 ? 0 : current + 1);
+      springTo(Math.round(posRef.current) + 1);
     }, 3600);
     return () => clearInterval(id);
   }, [springTo, touched]);
@@ -141,7 +150,7 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
       accumulated = 0;
       lastStep = now;
       setTouched(true);
-      springTo(clamp(Math.round(posRef.current) + direction, 0, FLAVOURS.length - 1));
+      springTo(Math.round(posRef.current) + direction);
     };
     node.addEventListener("wheel", onWheel, { passive: false });
     return () => node.removeEventListener("wheel", onWheel);
@@ -221,12 +230,12 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
             onKeyDown={(event) => {
               if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
               event.preventDefault();
-              pick(clamp(active + (event.key === "ArrowRight" ? 1 : -1), 0, FLAVOURS.length - 1));
+              pick(active + (event.key === "ArrowRight" ? 1 : -1));
             }}
             onPointerCancel={() => {
               dragRef.current = null;
               setDragging(false);
-              springTo(active);
+              springTo(Math.round(posRef.current));
             }}
             onPointerDown={(event) => {
               cancelAnimationFrame(rafRef.current);
@@ -238,7 +247,7 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
                 lastX: event.clientX,
                 moved: 0,
                 pointerId: event.pointerId,
-                startIndex: clamp(Math.round(posRef.current), 0, FLAVOURS.length - 1),
+                startIndex: Math.round(posRef.current),
                 startPos: posRef.current,
                 startX: event.clientX,
                 velocity: 0,
@@ -256,14 +265,7 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
               drag.lastTime = now;
               drag.lastX = event.clientX;
               const raw = drag.startPos - dx / clamp(spacing * 2.4, 180, 340);
-              const bounded = clamp(raw, drag.startIndex - 1.15, drag.startIndex + 1.15);
-              const resisted =
-                bounded < 0
-                  ? bounded * 0.35
-                  : bounded > FLAVOURS.length - 1
-                    ? FLAVOURS.length - 1 + (bounded - (FLAVOURS.length - 1)) * 0.35
-                    : bounded;
-              moveTo(resisted);
+              moveTo(clamp(raw, drag.startIndex - 1.15, drag.startIndex + 1.15));
             }}
             onPointerUp={(event) => {
               const drag = dragRef.current;
@@ -275,16 +277,11 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
                 Math.abs(posRef.current - drag.startIndex) > 0.18 || Math.abs(drag.velocity) > 0.6
                   ? Math.sign(posRef.current - drag.startIndex || drag.velocity)
                   : 0;
-              springTo(
-                clamp(drag.startIndex + step, 0, FLAVOURS.length - 1),
-                clamp(drag.velocity, -0.8, 0.8),
-                drag.startIndex,
-              );
+              springTo(drag.startIndex + step, clamp(drag.velocity, -0.8, 0.8), drag.startIndex);
             }}
           >
             {FLAVOURS.map((item, index) => {
-              const offset =
-                ((index - pos + FLAVOURS.length * 1.5) % FLAVOURS.length) - FLAVOURS.length / 2;
+              const offset = wrapIndex(index - pos + COUNT / 2) - COUNT / 2;
               const distance = Math.abs(offset);
               const spread = Math.sign(offset) * Math.pow(distance, 0.85) * spacing;
               const rotate = clamp(offset * 5, -24, 24);
@@ -365,32 +362,6 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
               </Link>
             ) : null}
           </div>
-        </div>
-      </section>
-
-      {/* THE BOX */}
-      <section className="px-5 py-24 md:px-10 md:py-36">
-        <div
-          data-reveal
-          className="reveal relative mx-auto w-[min(72rem,93svh)] max-w-full overflow-hidden rounded-3xl bg-[#17100b]"
-        >
-          <Image
-            src="/images/assorted-box.jpg"
-            alt="Brewvine assorted sachet box, 30 sachets"
-            width={1390}
-            height={1270}
-            sizes="100vw"
-            className="h-auto w-full object-contain"
-          />
-          {assorted ? (
-            <Link
-              href={`/products/${assorted.handle}`}
-              prefetch={true}
-              className="absolute bottom-5 left-5 inline-flex items-center gap-3 rounded-full bg-white px-7 py-4 text-sm font-semibold tracking-wide text-black uppercase transition-transform duration-300 hover:scale-105 active:scale-95 md:bottom-8 md:left-8"
-            >
-              Get the box · {assorted.price} →
-            </Link>
-          ) : null}
         </div>
       </section>
 
