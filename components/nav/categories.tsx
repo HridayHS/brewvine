@@ -30,7 +30,7 @@ function CategoriesInner() {
       <div className="flex items-center">
         <Link
           href={link.href}
-          className="text-[10px] font-semibold tracking-[0.14em] uppercase transition-opacity hover:opacity-70 md:text-[11px] md:tracking-[0.2em]"
+          className="inline-flex h-9 cursor-pointer items-center rounded-full border border-current/40 px-4 text-[10px] font-semibold tracking-[0.14em] uppercase transition-colors hover:bg-white/10 active:scale-95 md:text-[11px] md:tracking-[0.2em]"
         >
           {link.label}
         </Link>

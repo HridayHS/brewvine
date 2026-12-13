@@ -74,9 +74,22 @@ export function BuyButtons({
   if (cartLine && cartLine.quantity > 0) {
     return (
       <div className="flex w-full items-stretch gap-[2px]">
+        {showBuyNow ? (
+          <a
+            href={buyNowUrl ?? undefined}
+            aria-label="Buy now"
+            className="flex min-h-14 min-w-0 flex-1 basis-0 items-center justify-center rounded-l-[2rem] rounded-r-md bg-foreground px-2 text-xs font-semibold uppercase tracking-wide text-background transition-[filter] duration-300 hover:brightness-110 active:brightness-95"
+            style={pillStyle}
+          >
+            Buy now
+          </a>
+        ) : null}
         <CartLineForm
           lineId={cartLine.id}
-          className="flex min-h-14 min-w-0 flex-1 basis-0 items-stretch overflow-hidden rounded-l-[2rem] rounded-r-md bg-foreground text-background"
+          className={cn(
+            "flex min-h-14 min-w-0 flex-1 basis-0 items-stretch overflow-hidden bg-foreground text-background",
+            showBuyNow ? "rounded-l-md rounded-r-[2rem]" : "rounded-[2rem]",
+          )}
           style={pillStyle}
         >
           {(lineRegister) => (
@@ -123,16 +136,6 @@ export function BuyButtons({
             </>
           )}
         </CartLineForm>
-        {showBuyNow ? (
-          <a
-            href={buyNowUrl ?? undefined}
-            aria-label="Buy now"
-            className="flex min-h-14 min-w-0 flex-1 basis-0 items-center justify-center rounded-l-md rounded-r-[2rem] bg-foreground px-2 text-xs font-semibold uppercase tracking-wide text-background transition-[filter] duration-300 hover:brightness-110 active:brightness-95"
-            style={pillStyle}
-          >
-            Buy now
-          </a>
-        ) : null}
       </div>
     );
   }
@@ -200,29 +203,14 @@ export function BuyButtons({
             </button>
           </div>
         ) : null}
-        <Button
-          {...register("addToCart", {})}
-          data-selection-unresolved={isSelectionUnresolved && !pending}
-          disabled={
-            isSelectionUnresolved ||
-            isOutOfStock ||
-            requiresBundleConfiguration ||
-            missingRequiredPlan ||
-            pending
-          }
-          className="min-h-14 min-w-0 flex-1 basis-0 rounded-l-[2rem] rounded-r-md bg-foreground px-2 text-xs font-semibold uppercase tracking-wide text-background transition-[filter] duration-300 hover:brightness-110 active:brightness-95 md:text-sm justify-center data-[selection-unresolved=true]:disabled:opacity-100"
-          style={pillStyle}
-        >
-          {getButtonText()}
-          {pending || isOutOfStock ? "" : " →"}
-        </Button>
         {showBuyNow ? (
           <a
             aria-busy={isBuyingNow || undefined}
             aria-disabled={buyNowUrl ? undefined : true}
             aria-label="Buy now"
             className={cn(
-              "flex min-h-14 min-w-0 flex-1 basis-0 cursor-pointer items-center justify-center rounded-l-md rounded-r-[2rem] bg-foreground px-2 text-xs font-semibold uppercase tracking-wide text-background transition-[filter] duration-300 hover:brightness-110 active:brightness-95 md:text-sm aria-busy:pointer-events-none aria-disabled:cursor-not-allowed aria-disabled:opacity-50 data-[selection-unresolved=true]:aria-disabled:opacity-100",
+              "flex min-h-14 min-w-0 flex-1 basis-0 cursor-pointer items-center justify-center rounded-r-md bg-foreground px-2 text-xs font-semibold uppercase tracking-wide text-background transition-[filter] duration-300 hover:brightness-110 active:brightness-95 md:text-sm aria-busy:pointer-events-none aria-disabled:cursor-not-allowed aria-disabled:opacity-50 data-[selection-unresolved=true]:aria-disabled:opacity-100",
+              quantityPicker ? "rounded-l-md" : "rounded-l-[2rem]",
               !availableForSale && "invisible",
             )}
             data-selection-unresolved={isSelectionUnresolved}
@@ -237,9 +225,27 @@ export function BuyButtons({
             rel="nofollow"
             style={pillStyle}
           >
-            {isBuyingNow ? <Loader2 className="size-4 animate-spin" /> : <span>Buy Now →</span>}
+            {isBuyingNow ? <Loader2 className="size-4 animate-spin" /> : <span>Buy Now</span>}
           </a>
         ) : null}
+        <Button
+          {...register("addToCart", {})}
+          data-selection-unresolved={isSelectionUnresolved && !pending}
+          disabled={
+            isSelectionUnresolved ||
+            isOutOfStock ||
+            requiresBundleConfiguration ||
+            missingRequiredPlan ||
+            pending
+          }
+          className={cn(
+            "min-h-14 min-w-0 flex-1 basis-0 bg-foreground px-2 text-xs font-semibold uppercase tracking-wide text-background transition-[filter] duration-300 hover:brightness-110 active:brightness-95 md:text-sm justify-center data-[selection-unresolved=true]:disabled:opacity-100",
+            showBuyNow || quantityPicker ? "rounded-l-md rounded-r-[2rem]" : "rounded-[2rem]",
+          )}
+          style={pillStyle}
+        >
+          {getButtonText()}
+        </Button>
       </div>
     </form>
   );

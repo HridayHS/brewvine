@@ -37,7 +37,7 @@ export function EmblaDemoClient({ assorted, jars }: EmblaDemoClientProps) {
   const [emblaRef, emblaApi] = useEmblaCarousel({
     align: "center",
     containScroll: false,
-    loop: true,
+    loop: false,
     skipSnaps: false,
   });
   const [active, setActive] = useState(0);
@@ -55,10 +55,10 @@ export function EmblaDemoClient({ assorted, jars }: EmblaDemoClientProps) {
     if (!emblaApi) return;
     const engine = emblaApi.internalEngine();
     const progress = emblaApi.scrollProgress();
-    const pos = progress * COUNT;
-    const lower = ((Math.floor(pos) % COUNT) + COUNT) % COUNT;
-    const upper = (lower + 1) % COUNT;
-    const blend = pos - Math.floor(pos);
+    const pos = clamp(progress, 0, 1) * (COUNT - 1);
+    const lower = Math.min(Math.floor(pos), COUNT - 1);
+    const upper = Math.min(lower + 1, COUNT - 1);
+    const blend = lower === upper ? 0 : pos - lower;
     const section = sectionRef.current;
     if (section) {
       const bg = mixHex(FLAVOURS[lower].bg, FLAVOURS[upper].bg, blend);
@@ -79,22 +79,12 @@ export function EmblaDemoClient({ assorted, jars }: EmblaDemoClientProps) {
     const basis = engine.slideRects[0]?.width ?? 96;
     const spacing = clamp(engine.containerRect.width * 0.17, 84, 235);
     emblaApi.scrollSnapList().forEach((scrollSnap, snapIndex) => {
-      let diffToTarget = scrollSnap - progress;
+      const diffToTarget = scrollSnap - progress;
       const slidesInSnap = engine.slideRegistry[snapIndex];
       slidesInSnap.forEach((slideIndex) => {
-        if (engine.options.loop) {
-          engine.slideLooper.loopPoints.forEach((loopItem) => {
-            const target = loopItem.target();
-            if (slideIndex === loopItem.index && target !== 0) {
-              const sign = Math.sign(target);
-              if (sign === -1) diffToTarget = scrollSnap - (1 + progress);
-              if (sign === 1) diffToTarget = scrollSnap + (1 - progress);
-            }
-          });
-        }
         const node = slideRefs.current[slideIndex];
         if (!node) return;
-        const offset = diffToTarget * COUNT;
+        const offset = diffToTarget * (COUNT - 1);
         const distance = Math.abs(offset);
         const scale = 1.14 - Math.min(distance, 3.5) * 0.1;
         const rotate = clamp(offset * 5, -24, 24);
@@ -132,7 +122,7 @@ export function EmblaDemoClient({ assorted, jars }: EmblaDemoClientProps) {
 
   useEffect(() => {
     const id = setInterval(() => {
-      if (!touchedRef.current) emblaApi?.scrollNext();
+      if (!touchedRef.current && emblaApi?.canScrollNext()) emblaApi.scrollNext();
     }, 3600);
     return () => clearInterval(id);
   }, [emblaApi]);
@@ -307,9 +297,6 @@ export function EmblaDemoClient({ assorted, jars }: EmblaDemoClientProps) {
             >
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide whitespace-nowrap uppercase md:gap-2 md:text-sm">
                 Get the box · {assorted.price}
-                <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">
-                  →
-                </span>
               </span>
               <span className="text-[11px] font-medium tracking-wide whitespace-nowrap opacity-70">
                 30 sachets · 10 flavours
@@ -331,9 +318,6 @@ export function EmblaDemoClient({ assorted, jars }: EmblaDemoClientProps) {
               }}
             >
               Get {lastJarHandle.includes("50-gms") ? "50g" : "100g"} jar
-              <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">
-                →
-              </span>
             </span>
             <span
               aria-hidden={hasJar}
@@ -344,12 +328,9 @@ export function EmblaDemoClient({ assorted, jars }: EmblaDemoClientProps) {
               }}
             >
               See jars
-              <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">
-                →
-              </span>
             </span>
             <span className="invisible inline-flex items-center gap-1.5 md:gap-2">
-              Get 100g jar →
+              Get 100g jar
             </span>
           </Link>
         </div>

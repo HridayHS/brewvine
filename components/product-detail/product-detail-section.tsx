@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import { MinusIcon, PlusIcon } from "lucide-react";
 import Image from "next/image";
-import { type ReactNode, Suspense } from "react";
+import { type CSSProperties, type ReactNode, Suspense } from "react";
 
 import { ProductGallery, type GalleryImage } from "@/components/flavour/product-gallery";
 import { BundleRelationships } from "@/components/product-detail/bundle-components";
@@ -24,7 +24,7 @@ import { Link } from "@/components/ui/link";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { shopConfig } from "@/lib/config";
-import { FLAVOURS, JAR_FLAVOUR_IMAGES, JAR_WHITE_IMAGES } from "@/lib/flavours";
+import { FLAVOURS, JAR_FLAVOUR_IMAGES } from "@/lib/flavours";
 import type { ShopProduct } from "@/lib/flavours";
 import { getProductPurchaseOptions, toProductFormInput, toStaticOptionGroups } from "@/lib/product";
 import type { ProductDetails, ProductVariant } from "@/lib/product/types";
@@ -51,7 +51,6 @@ function presentation(product: ProductDetails): Presentation {
           alt: "Brewvine sachet box with sachets and iced coffee",
           src: "/images/product/box-flavour.jpg",
         },
-        { alt: "Brewvine sachet box on white", src: "/images/product/box-white.jpg" },
         { alt: "All 10 Brewvine sachet flavours", src: "/images/product/sachet-fan.jpg" },
         { alt: "Brewvine iced coffee", src: "/images/product/iced-coffee-lifestyle.jpg" },
         { alt: "Brewvine hot coffee", src: "/images/product/hot-coffee-lifestyle.jpg" },
@@ -71,10 +70,6 @@ function presentation(product: ProductDetails): Presentation {
         {
           alt: `${flavour.name} jar`,
           src: JAR_FLAVOUR_IMAGES[product.handle] ?? flavour.image,
-        },
-        {
-          alt: `${flavour.name} jar on white`,
-          src: JAR_WHITE_IMAGES[product.handle] ?? flavour.image,
         },
         { alt: `${flavour.name} sachet`, contain: true, src: flavour.image },
       ],
@@ -149,9 +144,7 @@ function ProductInfoArea({
   variantPromise: Promise<ProductVariant | undefined>;
 }) {
   const look = presentation(product);
-  const uniformStock = product.allVariantsInStock;
   const singleVariant = product.variantsCount === 1;
-  const showBuyLabel = uniformStock && !singleVariant;
   const allInStock = product.defaultVariant?.availableForSale ?? product.availableForSale;
   const hasOptions = product.options.some((option) => option.values.length > 1);
   const isAssorted = product.handle === ASSORTED_HANDLE;
@@ -167,10 +160,12 @@ function ProductInfoArea({
           <div className="grid content-start gap-6 lg:col-start-1">
             <div className="overflow-hidden">
               <h1
-                className={cn(
-                  "animate-flavour-title leading-[0.85] font-semibold tracking-[-0.04em] whitespace-nowrap uppercase",
-                  isAssorted ? "text-[11vw] lg:text-[5.8vw]" : "text-[15vw] lg:text-[7.5vw]",
-                )}
+                className="animate-flavour-title text-[length:var(--title-size)] leading-[0.85] font-semibold tracking-[-0.04em] whitespace-nowrap uppercase lg:text-[length:calc(var(--title-size)*0.48)]"
+                style={
+                  {
+                    "--title-size": `${Math.min(15, 135 / look.name.length)}vw`,
+                  } as CSSProperties
+                }
               >
                 {look.name}
               </h1>
@@ -219,7 +214,6 @@ function ProductInfoArea({
                       hasOptions={hasOptions}
                       look={look}
                       product={product}
-                      showLabel={showBuyLabel}
                     />
                   }
                 >
@@ -456,13 +450,11 @@ function ProductInfoFallback({
   hasOptions,
   look,
   product,
-  showLabel,
 }: {
   allInStock: boolean;
   hasOptions: boolean;
   look: Presentation;
   product: ProductDetails;
-  showLabel: boolean;
 }) {
   return (
     <div className="grid gap-5">
@@ -473,12 +465,7 @@ function ProductInfoFallback({
       {product.isGiftCard ? (
         <GiftCardPurchaseFormFallback />
       ) : (
-        <BuyButtonsFallback
-          allInStock={allInStock}
-          look={look}
-          showLabel={showLabel}
-          variant={product.defaultVariant}
-        />
+        <BuyButtonsFallback allInStock={allInStock} look={look} variant={product.defaultVariant} />
       )}
     </div>
   );
@@ -536,12 +523,10 @@ function QuantityPickerFallback() {
 function BuyButtonsFallback({
   allInStock,
   look,
-  showLabel,
   variant,
 }: {
   allInStock: boolean;
   look: Presentation;
-  showLabel: boolean;
   variant: ProductVariant | undefined;
 }) {
   const { plans, selectedPlan } = getProductPurchaseOptions(variant);
@@ -560,23 +545,29 @@ function BuyButtonsFallback({
       ) : null}
       <div className="flex w-full items-stretch gap-[2px]">
         {shopConfig.pdp.quantityPicker.isEnabled ? <QuantityPickerFallback /> : null}
-        <div
-          className="flex min-h-14 min-w-0 flex-1 basis-0 items-center justify-center rounded-l-[2rem] rounded-r-md px-2 text-xs font-semibold tracking-wide uppercase md:text-sm"
-          style={{ backgroundColor: look.ink, color: look.bg }}
-        >
-          {allInStock ? (showLabel ? "Add to Cart" : "Add to Cart →") : "Out of Stock"}
-        </div>
         {showBuyNow ? (
           <div
             className={cn(
-              "flex min-h-14 min-w-0 flex-1 basis-0 items-center justify-center rounded-l-md rounded-r-[2rem] px-2 text-xs font-semibold tracking-wide uppercase md:text-sm",
+              "flex min-h-14 min-w-0 flex-1 basis-0 items-center justify-center rounded-r-md px-2 text-xs font-semibold tracking-wide uppercase md:text-sm",
+              shopConfig.pdp.quantityPicker.isEnabled ? "rounded-l-md" : "rounded-l-[2rem]",
               !allInStock && "invisible",
             )}
             style={{ backgroundColor: look.ink, color: look.bg }}
           >
-            Buy Now →
+            Buy Now
           </div>
         ) : null}
+        <div
+          className={cn(
+            "flex min-h-14 min-w-0 flex-1 basis-0 items-center justify-center px-2 text-xs font-semibold tracking-wide uppercase md:text-sm",
+            showBuyNow || shopConfig.pdp.quantityPicker.isEnabled
+              ? "rounded-l-md rounded-r-[2rem]"
+              : "rounded-[2rem]",
+          )}
+          style={{ backgroundColor: look.ink, color: look.bg }}
+        >
+          {allInStock ? "Add to Cart" : "Out of Stock"}
+        </div>
       </div>
     </div>
   );

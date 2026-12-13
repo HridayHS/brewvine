@@ -410,12 +410,6 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
               >
                 <span className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide whitespace-nowrap uppercase md:gap-2 md:text-sm">
                   Get the box · {assorted.price}
-                  <span
-                    aria-hidden="true"
-                    className="transition-transform group-hover:translate-x-1"
-                  >
-                    →
-                  </span>
                 </span>
                 <span className="text-[11px] font-medium tracking-wide whitespace-nowrap opacity-70">
                   30 sachets · 10 flavours
@@ -437,9 +431,6 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
                 }}
               >
                 Get {lastJarHandle.includes("50-gms") ? "50g" : "100g"} jar
-                <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">
-                  →
-                </span>
               </span>
               <span
                 aria-hidden={hasJar}
@@ -450,12 +441,9 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
                 }}
               >
                 See jars
-                <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">
-                  →
-                </span>
               </span>
               <span className="invisible inline-flex items-center gap-1.5 md:gap-2">
-                Get 100g jar →
+                Get 100g jar
               </span>
             </Link>
           </div>
