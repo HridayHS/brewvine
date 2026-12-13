@@ -41,13 +41,16 @@ export function JarsClient({ jars }: JarsClientProps) {
       className="w-full overflow-x-clip transition-colors duration-700"
       style={{ backgroundColor: active.bg, color: active.ink }}
     >
-      <section className="relative -mt-16 overflow-hidden px-5 pt-32 pb-16 md:px-10 md:pt-40">
+      <section className="relative -mt-16 overflow-hidden px-5 pt-28 pb-8 md:px-10 md:pt-40 md:pb-16">
         <div aria-hidden="true" className="grain pointer-events-none absolute inset-0" />
-        <h1
-          key={active.slug}
-          className="animate-roll-in relative text-[16vw] leading-[0.82] font-semibold tracking-[-0.04em] uppercase md:text-[11vw]"
-        >
-          {active.name}
+        <h1 className="relative font-semibold uppercase">
+          <span className="text-sm tracking-[0.28em] opacity-70 md:hidden">Jars</span>
+          <span
+            key={active.slug}
+            className="animate-roll-in hidden text-[11vw] leading-[0.82] tracking-[-0.04em] md:block"
+          >
+            {active.name}
+          </span>
         </h1>
       </section>
 
