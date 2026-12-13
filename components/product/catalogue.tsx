@@ -18,6 +18,11 @@ type Tab = (typeof TABS)[number];
 
 const SACHET_HANDLES = new Set(["assorted-sachet-box-10-flavour"]);
 
+// Just-the-box shot, matching the jar tiles. Shopify's featured image is a lifestyle scene.
+const CUSTOM_IMAGES: Record<string, string> = {
+  "assorted-sachet-box-10-flavour": "/images/assorted-box.jpg",
+};
+
 const JAR_ORDER = [
   "cafe-classico-classic-premium-instant-coffee-100-gms",
   "hazelrush-premium-instant-coffee-100-gms",
@@ -53,7 +58,6 @@ export function Catalogue({ products }: { products: CatalogueProduct[] }) {
       ) : (
         <div className="grid grid-cols-2 gap-x-2 gap-y-10 lg:grid-cols-4">
           {visible.map((product, index) => {
-            const isSachet = categoryOf(product) === "SACHETS";
             return (
               <Link
                 key={`${tab}-${product.id}`}
@@ -65,12 +69,12 @@ export function Catalogue({ products }: { products: CatalogueProduct[] }) {
                   <ViewTransition name={`product-${product.handle}`} share="morph" default="none">
                     <div className="relative aspect-[5/4] w-full bg-[#f7f3ea]">
                       <Image
-                        src={product.image}
+                        src={CUSTOM_IMAGES[product.handle] ?? product.image}
                         alt={product.title}
                         fill
                         sizes="100vw"
                         loading={index < 3 ? "eager" : "lazy"}
-                        className={isSachet ? "object-cover" : "object-contain"}
+                        className="object-contain"
                       />
                     </div>
                   </ViewTransition>
