@@ -2,7 +2,7 @@
 
 import useEmblaCarousel from "embla-carousel-react";
 import Image from "next/image";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 
 import { Link } from "@/components/ui/link";
 import { FLAVOURS } from "@/lib/flavours";
@@ -61,9 +61,23 @@ export function EmblaDemoClient({ assorted, jars }: EmblaDemoClientProps) {
     const blend = pos - Math.floor(pos);
     const section = sectionRef.current;
     if (section) {
-      section.style.backgroundColor = mixHex(FLAVOURS[lower].bg, FLAVOURS[upper].bg, blend);
-      section.style.color = mixHex(FLAVOURS[lower].ink, FLAVOURS[upper].ink, blend);
+      const bg = mixHex(FLAVOURS[lower].bg, FLAVOURS[upper].bg, blend);
+      const ink = mixHex(FLAVOURS[lower].ink, FLAVOURS[upper].ink, blend);
+      section.style.backgroundColor = bg;
+      section.style.color = ink;
+      section.style.setProperty("--demo-bg", bg);
+      section.style.setProperty("--demo-ink", ink);
+      section.style.setProperty(
+        "--demo-accent",
+        mixHex(FLAVOURS[lower].accent, FLAVOURS[upper].accent, blend),
+      );
+      section.style.setProperty(
+        "--demo-deep",
+        mixHex(FLAVOURS[lower].deep, FLAVOURS[upper].deep, blend),
+      );
     }
+    const basis = engine.slideRects[0]?.width ?? 96;
+    const spacing = clamp(engine.containerRect.width * 0.17, 84, 235);
     emblaApi.scrollSnapList().forEach((scrollSnap, snapIndex) => {
       let diffToTarget = scrollSnap - progress;
       const slidesInSnap = engine.slideRegistry[snapIndex];
@@ -80,13 +94,23 @@ export function EmblaDemoClient({ assorted, jars }: EmblaDemoClientProps) {
         }
         const node = slideRefs.current[slideIndex];
         if (!node) return;
-        const distance = Math.abs(diffToTarget * COUNT);
-        const scale = clamp(1.14 - distance * 0.16, 0.62, 1.14);
-        const rotate = clamp(-diffToTarget * COUNT * 5, -24, 24);
+        const offset = diffToTarget * COUNT;
+        const distance = Math.abs(offset);
+        const scale = 1.14 - Math.min(distance, 3.5) * 0.1;
+        const rotate = clamp(offset * 5, -24, 24);
         const lift = Math.min(distance * 14, 70) - Math.max(0, 1 - distance) * 18;
-        node.style.transform = `translate3d(0, ${lift}px, 0) rotate(${rotate}deg) scale(${scale})`;
+        // Slide width matches home drag distance; pull sachets to home fan spacing.
+        const spread = Math.sign(offset) * (Math.pow(distance, 0.85) * spacing - distance * basis);
+        node.style.transform = `translate3d(${spread}px, ${lift}px, 0) rotate(${rotate}deg) scale(${scale})`;
         node.style.opacity = `${clamp(1 - (distance - 2.3) / 1.2, 0, 1)}`;
-        node.style.zIndex = `${Math.round(20 - distance * 2)}`;
+        node.style.filter =
+          distance < 0.5
+            ? "drop-shadow(0 40px 50px rgb(0 0 0 / 0.45))"
+            : "drop-shadow(0 18px 24px rgb(0 0 0 / 0.3)) saturate(0.85)";
+        node.style.visibility = distance > 3.6 ? "hidden" : "visible";
+        if (node.parentElement) {
+          node.parentElement.style.zIndex = `${Math.round(20 - distance * 2)}`;
+        }
       });
     });
   }, [emblaApi]);
@@ -131,14 +155,73 @@ export function EmblaDemoClient({ assorted, jars }: EmblaDemoClientProps) {
     [emblaApi],
   );
 
+  const [jarAnim, setJarAnim] = useState(0);
+  const [lastJarHandle, setLastJarHandle] = useState("");
+  const jarAnimRef = useRef(0);
+  const jarRafRef = useRef(0);
+
+  if (hasJar && flavour.jarHandle && flavour.jarHandle !== lastJarHandle) {
+    setLastJarHandle(flavour.jarHandle);
+  }
+
+  useEffect(() => {
+    const target = hasJar ? 1 : 0;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      jarRafRef.current = requestAnimationFrame(() => {
+        jarAnimRef.current = target;
+        setJarAnim(target);
+      });
+      return () => cancelAnimationFrame(jarRafRef.current);
+    }
+    cancelAnimationFrame(jarRafRef.current);
+    let current = jarAnimRef.current;
+    let speed = 0;
+    let last = performance.now();
+    const step = (now: number) => {
+      const dt = Math.min((now - last) / 1000, 0.032);
+      last = now;
+      speed += (target - current) * 190 * dt;
+      speed *= Math.exp(-15 * dt);
+      current += speed * dt;
+      if (Math.abs(target - current) < 0.001 && Math.abs(speed) < 0.01) {
+        jarAnimRef.current = target;
+        setJarAnim(target);
+        return;
+      }
+      jarAnimRef.current = current;
+      setJarAnim(current);
+      jarRafRef.current = requestAnimationFrame(step);
+    };
+    jarRafRef.current = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(jarRafRef.current);
+  }, [hasJar]);
+
   return (
     <section
       ref={sectionRef}
       aria-label="Embla demo, assorted sachet box, ten flavours"
       className="relative -mt-16 flex min-h-svh flex-col overflow-hidden"
-      style={{ backgroundColor: flavour.bg, color: flavour.ink }}
+      style={
+        {
+          "--demo-accent": flavour.accent,
+          "--demo-bg": flavour.bg,
+          "--demo-deep": flavour.deep,
+          "--demo-ink": flavour.ink,
+          backgroundColor: flavour.bg,
+          color: flavour.ink,
+        } as CSSProperties
+      }
     >
-      <p className="absolute top-20 left-5 z-30 text-[11px] font-semibold tracking-[0.2em] uppercase opacity-60 md:left-10">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(60% 50% at 50% 30%, color-mix(in srgb, var(--demo-accent, transparent) 33%, transparent), transparent 70%), radial-gradient(80% 60% at 50% 115%, var(--demo-deep, transparent), transparent 75%)",
+        }}
+      />
+      <div aria-hidden="true" className="grain pointer-events-none absolute inset-0" />
+      <p className="absolute top-[4.25rem] right-5 z-30 text-[10px] font-semibold tracking-[0.2em] uppercase opacity-50 md:right-10">
         Embla demo
       </p>
       <h1
@@ -150,19 +233,22 @@ export function EmblaDemoClient({ assorted, jars }: EmblaDemoClientProps) {
         {flavour.name}
       </h1>
 
-      <div className="relative z-10 grid flex-1 place-items-center">
-        <div ref={emblaRef} className="w-full cursor-grab overflow-hidden active:cursor-grabbing">
-          <div className="flex touch-pan-y">
+      <div className="relative z-10 grid flex-1 place-items-center px-5">
+        <div
+          ref={emblaRef}
+          className="-my-[7svh] h-[60svh] w-full cursor-grab overflow-hidden active:cursor-grabbing md:h-[62svh]"
+        >
+          <div className="flex h-full touch-pan-y items-center">
             {FLAVOURS.map((item, index) => (
               <div
                 key={item.slug}
-                className="grid min-w-0 flex-[0_0_40%] place-items-center md:flex-[0_0_20%]"
+                className="relative flex min-w-0 items-center justify-center flex-[0_0_clamp(201px,40.8%,340px)]"
               >
                 <div
                   ref={(node) => {
                     slideRefs.current[index] = node;
                   }}
-                  className="relative aspect-[1/2] h-[42svh] will-change-transform md:h-[46svh]"
+                  className="relative aspect-[1/2] h-[46svh] will-change-transform md:h-[48svh]"
                 >
                   <Image
                     src={item.image}
@@ -171,7 +257,7 @@ export function EmblaDemoClient({ assorted, jars }: EmblaDemoClientProps) {
                     sizes="100vw"
                     priority={index === 0}
                     draggable={false}
-                    className="pointer-events-none object-contain drop-shadow-[0_30px_40px_rgb(0_0_0/0.4)] select-none"
+                    className="pointer-events-none object-contain select-none"
                   />
                 </div>
               </div>
@@ -217,7 +303,7 @@ export function EmblaDemoClient({ assorted, jars }: EmblaDemoClientProps) {
               href={`/products/${assorted.handle}`}
               prefetch={true}
               className="group flex min-w-0 flex-1 basis-0 flex-col items-center justify-center gap-0.5 overflow-hidden rounded-l-[2rem] rounded-r-md px-2 py-3.5 leading-tight transition-[filter] duration-300 hover:brightness-110 active:brightness-95 md:px-6"
-              style={{ backgroundColor: flavour.ink, color: flavour.bg }}
+              style={{ backgroundColor: "var(--demo-ink)", color: "var(--demo-bg)" }}
             >
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide whitespace-nowrap uppercase md:gap-2 md:text-sm">
                 Get the box · {assorted.price}
@@ -233,16 +319,37 @@ export function EmblaDemoClient({ assorted, jars }: EmblaDemoClientProps) {
           <Link
             href={hasJar && flavour.jarHandle ? `/products/${flavour.jarHandle}` : "/jars"}
             prefetch={true}
-            className="group flex min-w-0 flex-1 basis-0 items-center justify-center overflow-hidden rounded-l-md rounded-r-[2rem] px-2 py-3.5 text-xs font-semibold tracking-wide whitespace-nowrap uppercase transition-[filter] duration-300 hover:brightness-110 active:brightness-95 md:px-6 md:text-sm"
-            style={{ backgroundColor: flavour.ink, color: flavour.bg }}
+            className="group relative flex min-w-0 flex-1 basis-0 items-center justify-center overflow-hidden rounded-l-md rounded-r-[2rem] px-2 py-3.5 text-xs font-semibold tracking-wide whitespace-nowrap uppercase transition-[filter] duration-300 hover:brightness-110 active:brightness-95 md:px-6 md:text-sm"
+            style={{ backgroundColor: "var(--demo-ink)", color: "var(--demo-bg)" }}
           >
-            <span className="inline-flex items-center gap-1.5 md:gap-2">
-              {hasJar
-                ? `Get ${flavour.jarHandle?.includes("50-gms") ? "50g" : "100g"} jar`
-                : "See jars"}
+            <span
+              aria-hidden={!hasJar}
+              className="absolute inline-flex items-center gap-1.5 md:gap-2"
+              style={{
+                opacity: clamp(jarAnim, 0, 1),
+                transform: `translateX(${(1 - clamp(jarAnim, 0, 1)) * 24}px)`,
+              }}
+            >
+              Get {lastJarHandle.includes("50-gms") ? "50g" : "100g"} jar
               <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">
                 →
               </span>
+            </span>
+            <span
+              aria-hidden={hasJar}
+              className="absolute inline-flex items-center gap-1.5 md:gap-2"
+              style={{
+                opacity: 1 - clamp(jarAnim, 0, 1),
+                transform: `translateX(${clamp(jarAnim, 0, 1) * -24}px)`,
+              }}
+            >
+              See jars
+              <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">
+                →
+              </span>
+            </span>
+            <span className="invisible inline-flex items-center gap-1.5 md:gap-2">
+              Get 100g jar →
             </span>
           </Link>
         </div>
