@@ -365,45 +365,8 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
         </div>
       </section>
 
-      {/* FLAVOUR INDEX */}
-      <section aria-label="All ten flavours" className="pb-16 md:pb-24">
-        <div>
-          {FLAVOURS.map((item, index) => (
-            <button
-              key={item.slug}
-              type="button"
-              onClick={() => {
-                pick(index);
-                heroRef.current?.scrollIntoView({ behavior: "smooth" });
-              }}
-              className="group relative grid w-full cursor-pointer grid-cols-[1fr_auto_1fr] items-center gap-4 overflow-hidden px-5 py-3 text-left md:gap-10 md:px-10 md:py-4"
-              style={{ backgroundColor: item.bg, color: item.ink }}
-            >
-              <span className="text-[1.35rem] leading-[0.95] font-semibold tracking-[-0.03em] uppercase transition-transform duration-500 group-hover:translate-x-3 sm:text-4xl md:text-6xl">
-                {item.name}
-              </span>
-              <span className="relative block h-24 w-12 shrink-0 rotate-3 transition-transform duration-500 group-hover:-rotate-3 group-hover:scale-110 md:h-36 md:w-[4.5rem]">
-                <Image
-                  src={item.image}
-                  alt=""
-                  fill
-                  sizes="100vw"
-                  className="object-contain drop-shadow-[0_16px_20px_rgb(0_0_0/0.35)]"
-                />
-              </span>
-              <span
-                aria-hidden="true"
-                className="justify-self-end text-2xl opacity-50 transition-all duration-500 group-hover:translate-x-1 group-hover:opacity-100 md:text-4xl"
-              >
-                →
-              </span>
-            </button>
-          ))}
-        </div>
-      </section>
-
       {/* JARS TEASER */}
-      <section className="grid gap-10 px-5 pb-16 md:px-10">
+      <section className="grid gap-10 px-5 pt-16 pb-16 md:px-10 md:pt-24">
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
           {FLAVOURS.filter((item) => item.jarHandle).map((item) => {
             const jar = jarByHandle.get(item.jarHandle ?? "");
