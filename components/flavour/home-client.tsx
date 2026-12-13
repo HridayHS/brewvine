@@ -39,14 +39,14 @@ function mixHex(from: string, to: string, amount: number) {
 }
 
 export function HomeClient({ assorted, jars }: HomeClientProps) {
-  const [pos, setPos] = useState(5);
+  const [pos, setPos] = useState(9);
   const [touched, setTouched] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [spacing, setSpacing] = useState(96);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const heroRef = useRef<HTMLElement>(null);
   const fanRef = useRef<HTMLDivElement>(null);
-  const posRef = useRef(5);
+  const posRef = useRef(9);
   const rafRef = useRef(0);
   const dragRef = useRef<{
     lastTime: number;
@@ -216,7 +216,7 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
           {/* Sachet carousel — swipe or drag sideways */}
           <div
             ref={fanRef}
-            className={`relative z-10 h-[42svh] w-full touch-pan-y select-none md:h-[48svh] ${dragging ? "cursor-grabbing" : "cursor-grab"}`}
+            className={`relative z-10 h-[46svh] w-full touch-pan-y select-none md:h-[48svh] ${dragging ? "cursor-grabbing" : "cursor-grab"}`}
             role="tablist"
             aria-label="Swipe to choose a flavour"
             onKeyDown={(event) => {
@@ -307,7 +307,7 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
                     alt={`${item.name} sachet`}
                     fill
                     sizes="100vw"
-                    priority={index === 5}
+                    priority={index === 9}
                     draggable={false}
                     className="pointer-events-none object-contain"
                   />
@@ -317,49 +317,53 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
           </div>
         </div>
 
-        <div className="relative z-20 grid gap-5 px-5 pb-8 md:grid-cols-3 md:items-end md:px-10">
-          <div>
-            <div className="flex gap-1.5">
-              {FLAVOURS.map((item, index) => (
-                <button
-                  key={item.slug}
-                  type="button"
-                  aria-label={`Show ${item.name}`}
-                  onClick={() => pick(index)}
-                  className="h-1 cursor-pointer rounded-full transition-all duration-500"
-                  style={{
-                    backgroundColor: colours.ink,
-                    opacity: index === active ? 1 : 0.3,
-                    width: index === active ? 32 : 12,
-                  }}
-                />
-              ))}
-            </div>
+        <div className="relative z-20 grid gap-4 px-5 pb-7 md:px-10">
+          <div className="flex gap-1.5">
+            {FLAVOURS.map((item, index) => (
+              <button
+                key={item.slug}
+                type="button"
+                aria-label={`Show ${item.name}`}
+                onClick={() => pick(index)}
+                className="h-1 cursor-pointer rounded-full transition-all duration-500"
+                style={{
+                  backgroundColor: colours.ink,
+                  opacity: index === active ? 1 : 0.3,
+                  width: index === active ? 32 : 12,
+                }}
+              />
+            ))}
           </div>
-          <div className="flex h-12 items-center md:justify-center">
-            {flavour.jarHandle && jarByHandle.get(flavour.jarHandle) ? (
-              <Link
-                href={`/products/${flavour.jarHandle}`}
-                prefetch={true}
-                className="group inline-flex items-center gap-3 rounded-full border px-6 py-3 text-sm font-semibold tracking-wide uppercase transition-transform duration-300 hover:scale-105 active:scale-95"
-                style={{ borderColor: colours.ink, color: colours.ink }}
-              >
-                Get {flavour.jarHandle.includes("50-gms") ? "50g" : "100g"} jar
-                <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">
-                  →
-                </span>
-              </Link>
-            ) : null}
-          </div>
-          <div className="flex md:justify-end">
+          <div className="flex items-center justify-between gap-3">
             {assorted ? (
               <Link
                 href={`/products/${assorted.handle}`}
                 prefetch={true}
-                className="group inline-flex items-center gap-3 rounded-full px-7 py-4 text-sm font-semibold tracking-wide uppercase transition-transform duration-300 hover:scale-105 active:scale-95"
+                className="group inline-flex shrink-0 flex-col items-start gap-0.5 rounded-[2rem] px-5 py-3.5 md:px-6 leading-tight transition-transform duration-300 hover:scale-105 active:scale-95"
                 style={{ backgroundColor: colours.ink, color: colours.bg }}
               >
-                Get the box · {assorted.price}
+                <span className="inline-flex items-center gap-2 text-[13px] font-semibold md:text-sm tracking-wide whitespace-nowrap uppercase">
+                  Get the box · {assorted.price}
+                  <span
+                    aria-hidden="true"
+                    className="transition-transform group-hover:translate-x-1"
+                  >
+                    →
+                  </span>
+                </span>
+                <span className="text-[11px] font-medium tracking-wide opacity-70">
+                  30 sachets · 10 flavours
+                </span>
+              </Link>
+            ) : null}
+            {flavour.jarHandle && jarByHandle.get(flavour.jarHandle) ? (
+              <Link
+                href={`/products/${flavour.jarHandle}`}
+                prefetch={true}
+                className="group ml-auto inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-3 text-[11px] md:px-5 md:text-xs font-semibold tracking-wide whitespace-nowrap uppercase transition-transform duration-300 hover:scale-105 active:scale-95"
+                style={{ borderColor: colours.ink, color: colours.ink }}
+              >
+                Get {flavour.jarHandle.includes("50-gms") ? "50g" : "100g"} jar
                 <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">
                   →
                 </span>
