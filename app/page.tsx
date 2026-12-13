@@ -38,7 +38,7 @@ async function HomeContent() {
 
 export default function HomePage() {
   return (
-    <Suspense fallback={<div aria-busy="true" className="min-h-svh bg-[#0d4a30]" />}>
+    <Suspense fallback={<div aria-busy="true" className="min-h-svh bg-[#6e3818]" />}>
       <HomeContent />
     </Suspense>
   );

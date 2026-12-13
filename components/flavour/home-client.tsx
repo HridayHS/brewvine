@@ -1,7 +1,8 @@
 "use client";
 
+import useEmblaCarousel from "embla-carousel-react";
 import Image from "next/image";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 
 import { Link } from "@/components/ui/link";
 import { FLAVOURS, JAR_FLAVOUR_IMAGES } from "@/lib/flavours";
@@ -12,16 +13,11 @@ interface HomeClientProps {
   jars: ShopProduct[];
 }
 
+const COUNT = FLAVOURS.length;
+const DEFAULT_INDEX = FLAVOURS.findIndex((item) => item.slug === "cookie-crumble");
+
 function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
-}
-
-const COUNT = FLAVOURS.length;
-
-// Position is unbounded so the carousel loops forever; only the
-// flavour lookup wraps.
-function wrapIndex(value: number) {
-  return ((value % COUNT) + COUNT) % COUNT;
 }
 
 function mixHex(from: string, to: string, amount: number) {
@@ -39,92 +35,99 @@ function mixHex(from: string, to: string, amount: number) {
 }
 
 export function HomeClient({ assorted, jars }: HomeClientProps) {
-  const [pos, setPos] = useState(0);
-  const [touched, setTouched] = useState(false);
-  const [dragging, setDragging] = useState(false);
-  const [spacing, setSpacing] = useState(96);
-  const [tilt, setTilt] = useState({ x: 0, y: 0 });
-  const heroRef = useRef<HTMLElement>(null);
-  const fanRef = useRef<HTMLDivElement>(null);
+  const [emblaRef, emblaApi] = useEmblaCarousel({
+    align: "center",
+    containScroll: false,
+    loop: false,
+    skipSnaps: false,
+    startIndex: DEFAULT_INDEX,
+  });
+  const [active, setActive] = useState(DEFAULT_INDEX);
+  const sectionRef = useRef<HTMLElement>(null);
+  const slideRefs = useRef<(HTMLDivElement | null)[]>([]);
   const pillsRef = useRef<HTMLDivElement>(null);
-  const posRef = useRef(0);
-  const rafRef = useRef(0);
-  const dragRef = useRef<{
-    lastTime: number;
-    lastX: number;
-    moved: number;
-    pointerId: number;
-    startIndex: number;
-    startPos: number;
-    startX: number;
-    velocity: number;
-  } | null>(null);
-  const suppressClickRef = useRef(false);
-  const active = wrapIndex(Math.round(pos));
+  const touchedRef = useRef(false);
   const flavour = FLAVOURS[active];
-  const lower = wrapIndex(Math.floor(pos));
-  const upper = wrapIndex(Math.floor(pos) + 1);
-  const blend = pos - Math.floor(pos);
-  const colours = {
-    accent: mixHex(FLAVOURS[lower].accent, FLAVOURS[upper].accent, blend),
-    bg: mixHex(FLAVOURS[lower].bg, FLAVOURS[upper].bg, blend),
-    deep: mixHex(FLAVOURS[lower].deep, FLAVOURS[upper].deep, blend),
-    ink: mixHex(FLAVOURS[lower].ink, FLAVOURS[upper].ink, blend),
-  };
+  const jarByHandle = new Map(jars.map((jar) => [jar.handle, jar]));
+  const hasJar = Boolean(flavour.jarHandle && jarByHandle.get(flavour.jarHandle));
 
-  const moveTo = useCallback((value: number) => {
-    posRef.current = value;
-    setPos(value);
-  }, []);
-
-  const springTo = useCallback(
-    (target: number, velocity = 0, origin?: number) => {
-      cancelAnimationFrame(rafRef.current);
-      let current = posRef.current;
-      let speed = clamp(velocity, -0.8, 0.8);
-      let last = performance.now();
-      const step = (now: number) => {
-        const dt = Math.min((now - last) / 1000, 0.032);
-        last = now;
-        speed += (target - current) * 170 * dt;
-        speed *= Math.exp(-13 * dt);
-        current += speed * dt;
-        if (origin !== undefined) {
-          const bounded = clamp(current, origin - 1.15, origin + 1.15);
-          if (bounded !== current) {
-            current = bounded;
-            speed = 0;
-          }
+  // Coverflow + colour blend run on scroll progress, writing transform,
+  // opacity and background directly to the DOM. No React state per frame.
+  const tween = useCallback(() => {
+    if (!emblaApi) return;
+    const engine = emblaApi.internalEngine();
+    const progress = emblaApi.scrollProgress();
+    const pos = clamp(progress, 0, 1) * (COUNT - 1);
+    const lower = Math.min(Math.floor(pos), COUNT - 1);
+    const upper = Math.min(lower + 1, COUNT - 1);
+    const blend = lower === upper ? 0 : pos - lower;
+    const section = sectionRef.current;
+    if (section) {
+      const bg = mixHex(FLAVOURS[lower].bg, FLAVOURS[upper].bg, blend);
+      const ink = mixHex(FLAVOURS[lower].ink, FLAVOURS[upper].ink, blend);
+      section.style.backgroundColor = bg;
+      section.style.color = ink;
+      section.style.setProperty("--hero-bg", bg);
+      section.style.setProperty("--hero-ink", ink);
+      section.style.setProperty(
+        "--hero-accent",
+        mixHex(FLAVOURS[lower].accent, FLAVOURS[upper].accent, blend),
+      );
+      section.style.setProperty(
+        "--hero-deep",
+        mixHex(FLAVOURS[lower].deep, FLAVOURS[upper].deep, blend),
+      );
+    }
+    const basis = engine.slideRects[0]?.width ?? 96;
+    const spacing = clamp(engine.containerRect.width * 0.17, 84, 235);
+    emblaApi.scrollSnapList().forEach((scrollSnap, snapIndex) => {
+      const diffToTarget = scrollSnap - progress;
+      const slidesInSnap = engine.slideRegistry[snapIndex];
+      slidesInSnap.forEach((slideIndex) => {
+        const node = slideRefs.current[slideIndex];
+        if (!node) return;
+        const offset = diffToTarget * (COUNT - 1);
+        const distance = Math.abs(offset);
+        const scale = 1.14 - Math.min(distance, 3.5) * 0.1;
+        const rotate = clamp(offset * 5, -24, 24);
+        const lift = Math.min(distance * 14, 70) - Math.max(0, 1 - distance) * 18;
+        // Slide width matches home drag distance; pull sachets to home fan spacing.
+        const spread = Math.sign(offset) * (Math.pow(distance, 0.85) * spacing - distance * basis);
+        node.style.transform = `translate3d(${spread}px, ${lift}px, 0) rotate(${rotate}deg) scale(${scale})`;
+        node.style.opacity = `${clamp(1 - (distance - 2.3) / 1.2, 0, 1)}`;
+        node.style.filter =
+          distance < 0.5
+            ? "drop-shadow(0 40px 50px rgb(0 0 0 / 0.45))"
+            : "drop-shadow(0 18px 24px rgb(0 0 0 / 0.3)) saturate(0.85)";
+        node.style.visibility = distance > 3.6 ? "hidden" : "visible";
+        if (node.parentElement) {
+          node.parentElement.style.zIndex = `${Math.round(20 - distance * 2)}`;
         }
-        if (Math.abs(target - current) < 0.001 && Math.abs(speed) < 0.01) {
-          moveTo(wrapIndex(target));
-          return;
-        }
-        moveTo(current);
-        rafRef.current = requestAnimationFrame(step);
-      };
-      rafRef.current = requestAnimationFrame(step);
-    },
-    [moveTo],
-  );
-
-  const pick = useCallback(
-    (index: number) => {
-      setTouched(true);
-      const current = Math.round(posRef.current);
-      const delta = wrapIndex(wrapIndex(index) - current + COUNT / 2) - COUNT / 2;
-      springTo(current + delta);
-    },
-    [springTo],
-  );
+      });
+    });
+  }, [emblaApi]);
 
   useEffect(() => {
-    if (touched) return;
+    if (!emblaApi) return;
+    const onSelect = () => setActive(emblaApi.selectedScrollSnap());
+    const onPointerDown = () => {
+      touchedRef.current = true;
+    };
+    tween();
+    emblaApi.on("scroll", tween).on("reInit", tween).on("select", onSelect);
+    emblaApi.on("pointerDown", onPointerDown);
+    return () => {
+      emblaApi.off("scroll", tween).off("reInit", tween).off("select", onSelect);
+      emblaApi.off("pointerDown", onPointerDown);
+    };
+  }, [emblaApi, tween]);
+
+  useEffect(() => {
     const id = setInterval(() => {
-      springTo(Math.round(posRef.current) + 1);
+      if (!touchedRef.current && emblaApi?.canScrollNext()) emblaApi.scrollNext();
     }, 3600);
     return () => clearInterval(id);
-  }, [springTo, touched]);
+  }, [emblaApi]);
 
   useEffect(() => {
     const row = pillsRef.current;
@@ -136,41 +139,13 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
     });
   }, [active]);
 
-  useEffect(() => {
-    const node = fanRef.current;
-    if (!node) return;
-    const observer = new ResizeObserver(() => {
-      setSpacing(clamp(node.clientWidth * 0.17, 84, 235));
-    });
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    const node = fanRef.current;
-    if (!node) return;
-    let accumulated = 0;
-    let lastStep = 0;
-    const onWheel = (event: WheelEvent) => {
-      if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
-      event.preventDefault();
-      accumulated += event.deltaX;
-      const now = performance.now();
-      if (Math.abs(accumulated) < 50 || now - lastStep < 320) return;
-      const direction = accumulated > 0 ? 1 : -1;
-      accumulated = 0;
-      lastStep = now;
-      setTouched(true);
-      springTo(Math.round(posRef.current) + direction);
-    };
-    node.addEventListener("wheel", onWheel, { passive: false });
-    return () => node.removeEventListener("wheel", onWheel);
-  }, [springTo]);
-
-  useEffect(() => {
-    const raf = rafRef;
-    return () => cancelAnimationFrame(raf.current);
-  }, []);
+  const pick = useCallback(
+    (index: number) => {
+      touchedRef.current = true;
+      emblaApi?.scrollTo(index);
+    },
+    [emblaApi],
+  );
 
   useEffect(() => {
     const nodes = document.querySelectorAll("[data-reveal]");
@@ -186,15 +161,15 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
     return () => observer.disconnect();
   }, []);
 
-  const jarByHandle = new Map(jars.map((jar) => [jar.handle, jar]));
-  const hasJar = Boolean(flavour.jarHandle && jarByHandle.get(flavour.jarHandle));
-  const [jarAnim, setJarAnim] = useState(0);
-  const [lastJarHandle, setLastJarHandle] = useState("");
-  const jarAnimRef = useRef(0);
+  const [jarAnim, setJarAnim] = useState(1);
+  const [lastJarHandle, setLastJarHandle] = useState(FLAVOURS[DEFAULT_INDEX].jarHandle ?? "");
+  const [lastJarName, setLastJarName] = useState(FLAVOURS[DEFAULT_INDEX].name);
+  const jarAnimRef = useRef(1);
   const jarRafRef = useRef(0);
 
   if (hasJar && flavour.jarHandle && flavour.jarHandle !== lastJarHandle) {
     setLastJarHandle(flavour.jarHandle);
+    setLastJarName(flavour.name);
   }
 
   useEffect(() => {
@@ -231,30 +206,30 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
 
   return (
     <div className="w-full overflow-x-clip bg-black text-white">
-      {/* HERO — the flavour is the interface */}
       <section
-        ref={heroRef}
+        ref={sectionRef}
         aria-label="Assorted sachet box, ten flavours"
         className="relative -mt-16 flex min-h-svh flex-col overflow-hidden"
-        onPointerMove={(event) => {
-          if (dragRef.current) return;
-          const rect = event.currentTarget.getBoundingClientRect();
-          setTilt({
-            x: (event.clientX - rect.left) / rect.width - 0.5,
-            y: (event.clientY - rect.top) / rect.height - 0.5,
-          });
-        }}
-        style={{ backgroundColor: colours.bg, color: colours.ink }}
+        style={
+          {
+            "--hero-accent": flavour.accent,
+            "--hero-bg": flavour.bg,
+            "--hero-deep": flavour.deep,
+            "--hero-ink": flavour.ink,
+            backgroundColor: flavour.bg,
+            color: flavour.ink,
+          } as CSSProperties
+        }
       >
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"
           style={{
-            background: `radial-gradient(60% 50% at ${50 + tilt.x * 30}% ${30 + tilt.y * 20}%, color-mix(in srgb, ${colours.accent} 33%, transparent), transparent 70%), radial-gradient(80% 60% at 50% 115%, ${colours.deep}, transparent 75%)`,
+            background:
+              "radial-gradient(60% 50% at 50% 30%, color-mix(in srgb, var(--hero-accent, transparent) 33%, transparent), transparent 70%), radial-gradient(80% 60% at 50% 115%, var(--hero-deep, transparent), transparent 75%)",
           }}
         />
         <div aria-hidden="true" className="grain pointer-events-none absolute inset-0" />
-
         <h1
           className="pointer-events-none relative z-20 px-5 pt-24 text-center leading-[0.9] font-semibold tracking-[-0.04em] whitespace-nowrap uppercase select-none md:pt-28"
           style={{
@@ -264,108 +239,36 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
           {flavour.name}
         </h1>
 
-        <div className="relative z-10 grid flex-1 place-items-center px-5">
-          {/* Sachet carousel — swipe or drag sideways */}
+        <div className="relative z-10 grid flex-1 place-items-center">
           <div
-            ref={fanRef}
-            className={`relative z-10 h-[46svh] w-full touch-pan-y select-none md:h-[48svh] ${dragging ? "cursor-grabbing" : "cursor-grab"}`}
-            role="tablist"
-            aria-label="Swipe to choose a flavour"
-            onKeyDown={(event) => {
-              if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-              event.preventDefault();
-              pick(active + (event.key === "ArrowRight" ? 1 : -1));
-            }}
-            onPointerCancel={() => {
-              dragRef.current = null;
-              setDragging(false);
-              springTo(Math.round(posRef.current));
-            }}
-            onPointerDown={(event) => {
-              cancelAnimationFrame(rafRef.current);
-              setTouched(true);
-              setDragging(true);
-              suppressClickRef.current = false;
-              dragRef.current = {
-                lastTime: performance.now(),
-                lastX: event.clientX,
-                moved: 0,
-                pointerId: event.pointerId,
-                startIndex: Math.round(posRef.current),
-                startPos: posRef.current,
-                startX: event.clientX,
-                velocity: 0,
-              };
-              event.currentTarget.setPointerCapture(event.pointerId);
-            }}
-            onPointerMove={(event) => {
-              const drag = dragRef.current;
-              if (!drag || drag.pointerId !== event.pointerId) return;
-              const dx = event.clientX - drag.startX;
-              drag.moved = Math.max(drag.moved, Math.abs(dx));
-              const now = performance.now();
-              const dt = Math.max(now - drag.lastTime, 1) / 1000;
-              drag.velocity = -((event.clientX - drag.lastX) / clamp(spacing * 2.4, 180, 340)) / dt;
-              drag.lastTime = now;
-              drag.lastX = event.clientX;
-              const raw = drag.startPos - dx / clamp(spacing * 2.4, 180, 340);
-              moveTo(clamp(raw, drag.startIndex - 1.15, drag.startIndex + 1.15));
-            }}
-            onPointerUp={(event) => {
-              const drag = dragRef.current;
-              if (!drag || drag.pointerId !== event.pointerId) return;
-              dragRef.current = null;
-              setDragging(false);
-              suppressClickRef.current = drag.moved > 6;
-              const step =
-                Math.abs(posRef.current - drag.startIndex) > 0.18 || Math.abs(drag.velocity) > 0.6
-                  ? Math.sign(posRef.current - drag.startIndex || drag.velocity)
-                  : 0;
-              springTo(drag.startIndex + step, clamp(drag.velocity, -0.8, 0.8), drag.startIndex);
-            }}
+            ref={emblaRef}
+            className="-my-[14svh] h-[74svh] w-full cursor-grab overflow-hidden active:cursor-grabbing md:-my-[15svh] md:h-[78svh]"
           >
-            {FLAVOURS.map((item, index) => {
-              const offset = wrapIndex(index - pos + COUNT / 2) - COUNT / 2;
-              const distance = Math.abs(offset);
-              const spread = Math.sign(offset) * Math.pow(distance, 0.85) * spacing;
-              const rotate = clamp(offset * 5, -24, 24);
-              const scale = 1.14 - Math.min(distance, 3.5) * 0.1;
-              return (
-                <button
+            <div className="flex h-full touch-pan-y items-center">
+              {FLAVOURS.map((item, index) => (
+                <div
                   key={item.slug}
-                  type="button"
-                  role="tab"
-                  aria-selected={index === active}
-                  aria-label={item.name}
-                  onClick={() => {
-                    if (!suppressClickRef.current) pick(index);
-                  }}
-                  className="group absolute bottom-0 left-1/2 aspect-[1/2] h-full cursor-grab outline-none active:cursor-grabbing"
-                  style={{
-                    filter:
-                      distance < 0.5
-                        ? "drop-shadow(0 40px 50px rgb(0 0 0 / 0.45))"
-                        : "drop-shadow(0 18px 24px rgb(0 0 0 / 0.3)) saturate(0.85)",
-                    opacity: clamp(1 - (distance - 2.3) / 1.2, 0, 1),
-                    pointerEvents: distance > 2.5 ? "none" : "auto",
-                    transform: `translateX(calc(-50% + ${spread}px + ${tilt.x * (distance < 0.5 ? 14 : 6)}px)) translateY(${Math.min(distance * 14, 70) - Math.max(0, 1 - distance) * 18}px) rotate(${rotate + tilt.x * 4}deg) scale(${scale})`,
-                    transition: "filter 400ms ease, opacity 300ms ease",
-                    visibility: distance > 3.6 ? "hidden" : "visible",
-                    zIndex: Math.round(20 - distance * 2),
-                  }}
+                  className="relative flex min-w-0 items-center justify-center flex-[0_0_clamp(201px,40.8%,340px)]"
                 >
-                  <Image
-                    src={item.image}
-                    alt={`${item.name} sachet`}
-                    fill
-                    sizes="100vw"
-                    priority={index === 9}
-                    draggable={false}
-                    className="pointer-events-none object-contain"
-                  />
-                </button>
-              );
-            })}
+                  <div
+                    ref={(node) => {
+                      slideRefs.current[index] = node;
+                    }}
+                    className="relative aspect-[1/2] h-[46svh] will-change-transform md:h-[48svh]"
+                  >
+                    <Image
+                      src={item.image}
+                      alt={`${item.name} sachet`}
+                      fill
+                      sizes="100vw"
+                      priority={index === DEFAULT_INDEX}
+                      draggable={false}
+                      className="pointer-events-none object-contain select-none"
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
 
@@ -406,7 +309,7 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
                 href={`/products/${assorted.handle}`}
                 prefetch={true}
                 className="group flex min-w-0 flex-1 basis-0 flex-col items-center justify-center gap-0.5 overflow-hidden rounded-l-[2rem] rounded-r-md px-2 py-3.5 leading-tight transition-[filter] duration-300 hover:brightness-110 active:brightness-95 md:px-6"
-                style={{ backgroundColor: colours.ink, color: colours.bg }}
+                style={{ backgroundColor: "var(--hero-ink)", color: "var(--hero-bg)" }}
               >
                 <span className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide whitespace-nowrap uppercase md:gap-2 md:text-sm">
                   Get the box · {assorted.price}
@@ -420,30 +323,40 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
               href={hasJar && flavour.jarHandle ? `/products/${flavour.jarHandle}` : "/jars"}
               prefetch={true}
               className="group relative flex min-w-0 flex-1 basis-0 items-center justify-center overflow-hidden rounded-l-md rounded-r-[2rem] px-2 py-3.5 text-xs font-semibold tracking-wide whitespace-nowrap uppercase transition-[filter] duration-300 hover:brightness-110 active:brightness-95 md:px-6 md:text-sm"
-              style={{ backgroundColor: colours.ink, color: colours.bg }}
+              style={{ backgroundColor: "var(--hero-ink)", color: "var(--hero-bg)" }}
             >
               <span
                 aria-hidden={!hasJar}
-                className="absolute inline-flex items-center gap-1.5 md:gap-2"
+                className="absolute flex flex-col items-center gap-0.5 leading-tight"
                 style={{
                   opacity: clamp(jarAnim, 0, 1),
                   transform: `translateX(${(1 - clamp(jarAnim, 0, 1)) * 24}px)`,
                 }}
               >
-                Get {lastJarHandle.includes("50-gms") ? "50g" : "100g"} jar
+                <span>
+                  Get {lastJarHandle.includes("50-gms") ? "50g" : "100g"} jar ·{" "}
+                  {jarByHandle.get(lastJarHandle)?.price}
+                </span>
+                <span className="text-[11px] font-medium tracking-wide normal-case opacity-70">
+                  {lastJarName}
+                </span>
               </span>
               <span
                 aria-hidden={hasJar}
-                className="absolute inline-flex items-center gap-1.5 md:gap-2"
+                className="absolute flex flex-col items-center gap-0.5 leading-tight"
                 style={{
                   opacity: 1 - clamp(jarAnim, 0, 1),
                   transform: `translateX(${clamp(jarAnim, 0, 1) * -24}px)`,
                 }}
               >
-                See jars
+                <span>See jars</span>
+                <span className="text-[11px] font-medium tracking-wide normal-case opacity-70">
+                  6 flavours
+                </span>
               </span>
-              <span className="invisible inline-flex items-center gap-1.5 md:gap-2">
-                Get 100g jar
+              <span className="invisible flex flex-col items-center gap-0.5 leading-tight">
+                <span>Get 100g jar · ₹699</span>
+                <span className="text-[11px]">Cookie Crumble</span>
               </span>
             </Link>
           </div>
