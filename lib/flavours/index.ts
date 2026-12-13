@@ -1,0 +1,142 @@
+export interface Flavour {
+  accent: string;
+  bg: string;
+  deep: string;
+  image: string;
+  ink: string;
+  jarHandle?: string;
+  name: string;
+  notes: string;
+  slug: string;
+}
+
+// The flavour is the interface: every colour on the site comes from a pack.
+export const FLAVOURS: Flavour[] = [
+  {
+    accent: "#fff3c4",
+    bg: "#e8a91c",
+    deep: "#8a5a00",
+    image: "/images/sachets/saffron-sip.png",
+    ink: "#2b1a00",
+    name: "Saffron Sip",
+    notes: "Golden. Aromatic. Majestic.",
+    slug: "saffron-sip",
+  },
+  {
+    accent: "#d9a441",
+    bg: "#17100b",
+    deep: "#000000",
+    image: "/images/sachets/caffe-classico.png",
+    ink: "#f5e9d3",
+    jarHandle: "cafe-classico-classic-premium-instant-coffee-100-gms",
+    name: "Caffè Classico",
+    notes: "The classic roast. Nothing to hide behind.",
+    slug: "caffe-classico",
+  },
+  {
+    accent: "#e08a4c",
+    bg: "#381a0e",
+    deep: "#1c0b04",
+    image: "/images/sachets/mocha-mood.png",
+    ink: "#f7e3d0",
+    jarHandle: "mocha-mood-premium-instant-coffee-100-gms",
+    name: "Mocha Mood",
+    notes: "Smooth. Deep. Indulgent.",
+    slug: "mocha-mood",
+  },
+  {
+    accent: "#ffffff",
+    bg: "#ef6f9c",
+    deep: "#b81f57",
+    image: "/images/sachets/cheesecake-berry.png",
+    ink: "#3d0a1e",
+    name: "Cheesecake Berry",
+    notes: "Sweet. Creamy. Craveable.",
+    slug: "cheesecake-berry",
+  },
+  {
+    accent: "#b98a3e",
+    bg: "#ead9b4",
+    deep: "#c8a869",
+    image: "/images/sachets/vanillatte.png",
+    ink: "#3a2a12",
+    jarHandle: "vanillatte-premium-instant-coffee-50-gms",
+    name: "Vanillatte",
+    notes: "Soft. Smooth. Subtle.",
+    slug: "vanillatte",
+  },
+  {
+    accent: "#d9b45b",
+    bg: "#0d4a30",
+    deep: "#052e1d",
+    image: "/images/sachets/irish-aura.png",
+    ink: "#eaf5ec",
+    name: "Irish Aura",
+    notes: "Bold. Smooth. Spirited.",
+    slug: "irish-aura",
+  },
+  {
+    accent: "#f0c08a",
+    bg: "#6e3818",
+    deep: "#3c1c08",
+    image: "/images/sachets/cookie-crumble.png",
+    ink: "#fbeed9",
+    jarHandle: "cookie-crumble-premium-instant-coffee-50-gms",
+    name: "Cookie Crumble",
+    notes: "Crunchy. Creamy. Irresistible.",
+    slug: "cookie-crumble",
+  },
+  {
+    accent: "#ff9db4",
+    bg: "#7e0f2c",
+    deep: "#45061a",
+    image: "/images/sachets/raspresso.png",
+    ink: "#ffe9ee",
+    jarHandle: "raspresso-premium-instant-coffee-50-gms",
+    name: "Raspresso",
+    notes: "Silky. Sweet. Radiant.",
+    slug: "raspresso",
+  },
+  {
+    accent: "#c98a4b",
+    bg: "#2a140d",
+    deep: "#120604",
+    image: "/images/sachets/belgian-bliss.png",
+    ink: "#f3e2cf",
+    name: "Belgian Bliss",
+    notes: "Dark. Deep. Divine.",
+    slug: "belgian-bliss",
+  },
+  {
+    accent: "#7a4a1e",
+    bg: "#c99e67",
+    deep: "#8f6535",
+    image: "/images/sachets/hazelrush.png",
+    ink: "#2e1c08",
+    jarHandle: "hazelrush-premium-instant-coffee-100-gms",
+    name: "HazelRush",
+    notes: "Nutty. Smooth. Comforting.",
+    slug: "hazelrush",
+  },
+];
+
+export const JAR_CUTOUTS: Record<string, string> = {
+  "cafe-classico-classic-premium-instant-coffee-100-gms":
+    "/images/cutouts/cafe-classico-classic-premium-instant-coffee-100-gms.png",
+  "cookie-crumble-premium-instant-coffee-50-gms":
+    "/images/cutouts/cookie-crumble-premium-instant-coffee-50-gms.png",
+  "hazelrush-premium-instant-coffee-100-gms":
+    "/images/cutouts/hazelrush-premium-instant-coffee-100-gms.png",
+  "mocha-mood-premium-instant-coffee-100-gms":
+    "/images/cutouts/mocha-mood-premium-instant-coffee-100-gms.png",
+  "raspresso-premium-instant-coffee-50-gms":
+    "/images/cutouts/raspresso-premium-instant-coffee-50-gms.png",
+  "vanillatte-premium-instant-coffee-50-gms":
+    "/images/cutouts/vanillatte-premium-instant-coffee-50-gms.png",
+};
+
+export interface ShopProduct {
+  handle: string;
+  price: string;
+  title: string;
+}

@@ -14,7 +14,7 @@ export function Nav() {
   return (
     <ViewTransition name="storefront-nav" default="none">
       <nav
-        className="sticky top-0 z-30 w-full bg-background pt-[env(safe-area-inset-top,0px)] transition-shadow duration-250"
+        className="sticky top-0 z-30 w-full bg-black/25 text-white backdrop-blur-md pt-[env(safe-area-inset-top,0px)]"
         id="nav-outer"
       >
         <Container className="relative flex min-h-16 flex-wrap items-center gap-2.5 md:h-16 md:flex-nowrap md:gap-5">

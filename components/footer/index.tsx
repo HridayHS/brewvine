@@ -16,7 +16,13 @@ export async function Footer() {
   const items: MenuItem[] = [];
   const policies = await getShopPolicies({}).catch(() => []);
   return (
-    <footer>
+    <footer className="overflow-hidden bg-black text-white">
+      <p
+        aria-hidden="true"
+        className="px-2 pt-16 text-center text-[13.5vw] leading-[0.8] font-semibold tracking-[-0.04em] uppercase select-none"
+      >
+        Brewvine
+      </p>
       {/* pb-22 clears the fixed agent ActionBar pill when it renders */}
       <Container className={cn("pt-20 pb-10", shopConfig.agent.isEnabled && "pb-22")}>
         <Sections className="gap-10">
