@@ -535,7 +535,7 @@ function BuyButtonsFallback({
   const showBuyNow =
     shopConfig.pdp.buyWithShop.isEnabled && !selectedPlan && !variant?.requiresSellingPlan;
   return (
-    <div className="grid w-full gap-3 md:mx-auto md:max-w-[720px] md:justify-self-center">
+    <div className="grid w-full gap-3">
       {variant ? (
         <PurchaseOptions
           disabled

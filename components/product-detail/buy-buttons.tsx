@@ -73,7 +73,7 @@ export function BuyButtons({
   };
   if (cartLine && cartLine.quantity > 0) {
     return (
-      <div className="flex w-full items-stretch gap-[2px] md:mx-auto md:max-w-[720px] md:justify-self-center">
+      <div className="flex w-full items-stretch gap-[2px]">
         {showBuyNow ? (
           <a
             href={buyNowUrl ?? undefined}
@@ -156,7 +156,7 @@ export function BuyButtons({
           onAddToCart?.();
         },
       })}
-      className="grid w-full gap-3 md:mx-auto md:max-w-[720px] md:justify-self-center"
+      className="grid w-full gap-3"
     >
       <PurchaseOptions
         disabled={pending || isSelectionUnresolved}
@@ -169,7 +169,7 @@ export function BuyButtons({
       <input type="hidden" name="sellingPlanId" value={selectedPlan?.sellingPlan.id ?? ""} />
       <input type="hidden" {...register("merchandiseId", {})} />
       <input type="hidden" {...register("quantity", { value: quantity })} />
-      <div className="flex w-full items-stretch gap-[2px] md:mx-auto md:max-w-[720px] md:justify-self-center">
+      <div className="flex w-full items-stretch gap-[2px]">
         {quantityPicker ? (
           <div
             aria-label="Item quantity"
