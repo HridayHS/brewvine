@@ -400,21 +400,13 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
               </button>
             ))}
           </div>
-          <div
-            className="flex w-full items-stretch"
-            style={{ gap: `${2 * clamp(jarAnim, 0, 1)}px` }}
-          >
+          <div className="flex w-full items-stretch gap-[2px]">
             {assorted ? (
               <Link
                 href={`/products/${assorted.handle}`}
                 prefetch={true}
-                className="group flex min-w-0 shrink-0 flex-col items-center justify-center gap-0.5 overflow-hidden px-2 py-3.5 leading-tight transition-[filter] duration-300 hover:brightness-110 active:brightness-95 md:px-6"
-                style={{
-                  backgroundColor: colours.ink,
-                  borderRadius: `2rem ${32 - clamp(jarAnim, 0, 1) * 26}px ${32 - clamp(jarAnim, 0, 1) * 26}px 2rem`,
-                  color: colours.bg,
-                  width: `calc((100% - ${2 * clamp(jarAnim, 0, 1)}px) * ${1 - clamp(jarAnim, 0, 1) / 2})`,
-                }}
+                className="group flex min-w-0 flex-1 basis-0 flex-col items-center justify-center gap-0.5 overflow-hidden rounded-l-[2rem] rounded-r-md px-2 py-3.5 leading-tight transition-[filter] duration-300 hover:brightness-110 active:brightness-95 md:px-6"
+                style={{ backgroundColor: colours.ink, color: colours.bg }}
               >
                 <span className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide whitespace-nowrap uppercase md:gap-2 md:text-sm">
                   Get the box · {assorted.price}
@@ -430,38 +422,42 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
                 </span>
               </Link>
             ) : null}
-            {jarAnim > 0.001 && lastJarHandle ? (
-              <div
-                className="relative shrink-0 overflow-hidden"
+            <Link
+              href={hasJar && flavour.jarHandle ? `/products/${flavour.jarHandle}` : "/jars"}
+              prefetch={true}
+              className="group relative flex min-w-0 flex-1 basis-0 items-center justify-center overflow-hidden rounded-l-md rounded-r-[2rem] px-2 py-3.5 text-xs font-semibold tracking-wide whitespace-nowrap uppercase transition-[filter] duration-300 hover:brightness-110 active:brightness-95 md:px-6 md:text-sm"
+              style={{ backgroundColor: colours.ink, color: colours.bg }}
+            >
+              <span
+                aria-hidden={!hasJar}
+                className="absolute inline-flex items-center gap-1.5 md:gap-2"
                 style={{
                   opacity: clamp(jarAnim, 0, 1),
-                  transform: `translateX(${(1 - clamp(jarAnim, 0, 1)) * 28}px)`,
-                  width: `calc((100% - ${2 * clamp(jarAnim, 0, 1)}px) * ${clamp(jarAnim, 0, 1) / 2})`,
+                  transform: `translateX(${(1 - clamp(jarAnim, 0, 1)) * 24}px)`,
                 }}
               >
-                <Link
-                  href={`/products/${lastJarHandle}`}
-                  prefetch={true}
-                  aria-hidden={!hasJar}
-                  tabIndex={hasJar ? undefined : -1}
-                  className="group absolute inset-y-0 right-0 flex w-[calc((100vw-2.5rem-2px)/2)] items-center justify-center gap-1.5 px-2 py-3.5 text-xs font-semibold tracking-wide whitespace-nowrap uppercase transition-[filter] duration-300 hover:brightness-110 active:brightness-95 md:w-[calc((100vw-5rem-2px)/2)] md:gap-2 md:px-6 md:text-sm"
-                  style={{
-                    backgroundColor: colours.ink,
-                    borderRadius: `${32 - clamp(jarAnim, 0, 1) * 26}px 2rem 2rem ${32 - clamp(jarAnim, 0, 1) * 26}px`,
-                    color: colours.bg,
-                    pointerEvents: hasJar ? "auto" : "none",
-                  }}
-                >
-                  Get {lastJarHandle.includes("50-gms") ? "50g" : "100g"} jar
-                  <span
-                    aria-hidden="true"
-                    className="transition-transform group-hover:translate-x-1"
-                  >
-                    →
-                  </span>
-                </Link>
-              </div>
-            ) : null}
+                Get {lastJarHandle.includes("50-gms") ? "50g" : "100g"} jar
+                <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">
+                  →
+                </span>
+              </span>
+              <span
+                aria-hidden={hasJar}
+                className="absolute inline-flex items-center gap-1.5 md:gap-2"
+                style={{
+                  opacity: 1 - clamp(jarAnim, 0, 1),
+                  transform: `translateX(${clamp(jarAnim, 0, 1) * -24}px)`,
+                }}
+              >
+                See jars
+                <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">
+                  →
+                </span>
+              </span>
+              <span className="invisible inline-flex items-center gap-1.5 md:gap-2">
+                Get 100g jar →
+              </span>
+            </Link>
           </div>
         </div>
       </section>
