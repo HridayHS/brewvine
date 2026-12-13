@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { Link } from "@/components/ui/link";
-import { FLAVOURS, JAR_CUTOUTS } from "@/lib/flavours";
+import { FLAVOURS, JAR_FLAVOUR_IMAGES } from "@/lib/flavours";
 import type { ShopProduct } from "@/lib/flavours";
 
 interface HomeClientProps {
@@ -473,24 +473,26 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
                 href={jar ? `/products/${jar.handle}` : "/jars"}
                 prefetch={true}
                 data-reveal
-                className="reveal group relative grid min-w-0 gap-2 overflow-hidden rounded-3xl p-6"
+                className="reveal group relative grid min-w-0 overflow-hidden rounded-3xl"
                 style={{ backgroundColor: item.bg, color: item.ink }}
               >
-                <span className="min-h-[2.1em] text-2xl leading-[1.02] font-semibold tracking-tight uppercase md:text-4xl">
-                  {item.name}
-                </span>
-                <span className="text-sm opacity-80">
-                  {jar ? jar.price : ""} {item.jarHandle?.includes("50-gms") ? "· 50g" : "· 100g"}
-                </span>
-                <span className="relative mx-auto flex h-52 w-full items-end justify-center overflow-hidden md:h-72">
+                <span className="relative block aspect-square w-full overflow-hidden">
                   <Image
-                    src={JAR_CUTOUTS[item.jarHandle ?? ""] ?? item.image}
+                    src={JAR_FLAVOUR_IMAGES[item.jarHandle ?? ""] ?? item.image}
                     alt={`${item.name} jar`}
-                    width={900}
-                    height={900}
+                    width={1000}
+                    height={1000}
                     sizes="100vw"
-                    className="h-full w-auto max-w-none flex-none object-contain object-bottom transition-transform duration-700 ease-out group-hover:-translate-y-3 group-hover:rotate-[-3deg] group-hover:scale-105"
+                    className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                   />
+                </span>
+                <span className="flex min-h-[6.75rem] flex-col justify-center gap-1 px-5 py-4 md:min-h-[5.5rem] md:flex-row md:items-center md:justify-between md:gap-3">
+                  <span className="text-lg leading-[1.05] font-semibold tracking-tight uppercase md:text-2xl">
+                    {item.name}
+                  </span>
+                  <span className="shrink-0 text-sm font-semibold whitespace-nowrap opacity-80">
+                    {jar ? jar.price : ""} {item.jarHandle?.includes("50-gms") ? "· 50g" : "· 100g"}
+                  </span>
                 </span>
               </Link>
             );

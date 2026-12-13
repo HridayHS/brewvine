@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 
 import { Link } from "@/components/ui/link";
-import { FLAVOURS, JAR_CUTOUTS } from "@/lib/flavours";
+import { FLAVOURS, JAR_FLAVOUR_IMAGES } from "@/lib/flavours";
 import type { ShopProduct } from "@/lib/flavours";
 
 interface JarsClientProps {
@@ -69,29 +69,26 @@ export function JarsClient({ jars }: JarsClientProps) {
                     data-reveal
                     onPointerEnter={() => setHovered(item.slug)}
                     onFocus={() => setHovered(item.slug)}
-                    className="reveal group relative grid gap-3 overflow-hidden rounded-3xl p-7 transition-transform duration-500 hover:-translate-y-2"
+                    className="reveal group relative grid overflow-hidden rounded-3xl transition-transform duration-500 hover:-translate-y-2"
                     style={{ backgroundColor: item.deep, color: item.ink }}
                   >
-                    <span
-                      aria-hidden="true"
-                      className="absolute -top-16 -right-16 size-56 rounded-full blur-3xl transition-transform duration-700 group-hover:scale-150"
-                      style={{ backgroundColor: `${item.accent}44` }}
-                    />
-                    <span className="relative min-h-[2.1em] text-4xl leading-[1.02] font-semibold tracking-[-0.03em] uppercase">
-                      {item.name}
-                    </span>
-                    <span className="relative mx-auto flex h-72 w-full items-end justify-center overflow-hidden md:h-80">
+                    <span className="relative block aspect-square w-full overflow-hidden">
                       <Image
-                        src={JAR_CUTOUTS[item.jarHandle ?? ""] ?? item.image}
+                        src={JAR_FLAVOUR_IMAGES[item.jarHandle ?? ""] ?? item.image}
                         alt={`${item.name} jar`}
-                        width={900}
-                        height={900}
+                        width={1000}
+                        height={1000}
                         sizes="100vw"
-                        className="h-full w-auto max-w-none flex-none object-contain object-bottom drop-shadow-[0_30px_35px_rgb(0_0_0/0.4)] transition-transform duration-700 ease-out group-hover:-translate-y-4 group-hover:rotate-[-3deg] group-hover:scale-105"
+                        className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                       />
                     </span>
-                    <span className="relative text-lg font-semibold">
-                      {jar ? jar.price : ""} · {group.label}
+                    <span className="flex min-h-[5.5rem] items-center justify-between gap-3 px-6 py-5">
+                      <span className="text-2xl leading-[1.02] font-semibold tracking-[-0.03em] uppercase md:text-3xl">
+                        {item.name}
+                      </span>
+                      <span className="shrink-0 text-base font-semibold whitespace-nowrap md:text-lg">
+                        {jar ? jar.price : ""} · {group.label}
+                      </span>
                     </span>
                   </Link>
                 );

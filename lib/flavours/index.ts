@@ -120,19 +120,22 @@ export const FLAVOURS: Flavour[] = [
   },
 ];
 
-export const JAR_CUTOUTS: Record<string, string> = {
-  "cafe-classico-classic-premium-instant-coffee-100-gms":
-    "/images/cutouts/cafe-classico-classic-premium-instant-coffee-100-gms.png",
-  "cookie-crumble-premium-instant-coffee-50-gms":
-    "/images/cutouts/cookie-crumble-premium-instant-coffee-50-gms.png",
-  "hazelrush-premium-instant-coffee-100-gms":
-    "/images/cutouts/hazelrush-premium-instant-coffee-100-gms.png",
-  "mocha-mood-premium-instant-coffee-100-gms":
-    "/images/cutouts/mocha-mood-premium-instant-coffee-100-gms.png",
-  "raspresso-premium-instant-coffee-50-gms":
-    "/images/cutouts/raspresso-premium-instant-coffee-50-gms.png",
-  "vanillatte-premium-instant-coffee-50-gms":
-    "/images/cutouts/vanillatte-premium-instant-coffee-50-gms.png",
+export const JAR_FLAVOUR_IMAGES: Record<string, string> = {
+  "cafe-classico-classic-premium-instant-coffee-100-gms": "/images/jars/caffe-classico-flavour.jpg",
+  "cookie-crumble-premium-instant-coffee-50-gms": "/images/jars/cookie-crumble-flavour.jpg",
+  "hazelrush-premium-instant-coffee-100-gms": "/images/jars/hazelrush-flavour.jpg",
+  "mocha-mood-premium-instant-coffee-100-gms": "/images/jars/mocha-mood-flavour.jpg",
+  "raspresso-premium-instant-coffee-50-gms": "/images/jars/raspresso-flavour.jpg",
+  "vanillatte-premium-instant-coffee-50-gms": "/images/jars/vanillatte-flavour.jpg",
+};
+
+export const JAR_WHITE_IMAGES: Record<string, string> = {
+  "cafe-classico-classic-premium-instant-coffee-100-gms": "/images/jars/caffe-classico-white.jpg",
+  "cookie-crumble-premium-instant-coffee-50-gms": "/images/jars/cookie-crumble-white.jpg",
+  "hazelrush-premium-instant-coffee-100-gms": "/images/jars/hazelrush-white.jpg",
+  "mocha-mood-premium-instant-coffee-100-gms": "/images/jars/mocha-mood-white.jpg",
+  "raspresso-premium-instant-coffee-50-gms": "/images/jars/raspresso-white.jpg",
+  "vanillatte-premium-instant-coffee-50-gms": "/images/jars/vanillatte-white.jpg",
 };
 
 export interface ShopProduct {
