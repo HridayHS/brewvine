@@ -344,9 +344,21 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
               ))}
             </div>
           </div>
-          <p className="text-[11px] font-semibold tracking-[0.28em] uppercase md:text-center">
-            No added sugar
-          </p>
+          <div className="flex h-12 items-center md:justify-center">
+            {flavour.jarHandle && jarByHandle.get(flavour.jarHandle) ? (
+              <Link
+                href={`/products/${flavour.jarHandle}`}
+                prefetch={true}
+                className="group inline-flex items-center gap-3 rounded-full border px-6 py-3 text-sm font-semibold tracking-wide uppercase transition-transform duration-300 hover:scale-105 active:scale-95"
+                style={{ borderColor: colours.ink, color: colours.ink }}
+              >
+                Get {flavour.jarHandle.includes("50-gms") ? "50g" : "100g"} jar
+                <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">
+                  →
+                </span>
+              </Link>
+            ) : null}
+          </div>
           <div className="flex md:justify-end">
             {assorted ? (
               <Link
