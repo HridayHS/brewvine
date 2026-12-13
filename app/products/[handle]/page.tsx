@@ -6,14 +6,9 @@ import { ProductViewedTracker } from "@/components/analytics/trackers";
 import {
   ProductDetailSection,
   ProductDetailSkeleton,
-  ProductMediaShell,
 } from "@/components/product-detail/product-detail-section";
 import { RecentlyViewedRecorder } from "@/components/product-detail/recently-viewed";
-import { RelatedProductsSection } from "@/components/product/related-products-section";
-import { Container } from "@/components/ui/container";
-import { Page } from "@/components/ui/page";
-import { Sections } from "@/components/ui/sections";
-import { shopConfig } from "@/lib/config";
+import { formatPrice } from "@/lib/money";
 const PRODUCT_HANDLES = [
   "assorted-sachet-box-10-flavour",
   "cafe-classico-classic-premium-instant-coffee-100-gms",
@@ -33,7 +28,7 @@ import {
   parseSelectedOptions,
   toSelectedOptionList,
 } from "@/lib/product";
-import { getProduct } from "@/lib/product/server";
+import { getProduct, getSearchIndexProducts } from "@/lib/product/server";
 import type { ProductVariant } from "@/lib/product/types";
 import { buildAlternates, buildOpenGraph } from "@/lib/seo";
 import { fetchProductVariant } from "@/lib/shopify/operations/products/server";
@@ -95,47 +90,9 @@ export async function generateMetadata({
 
 export default function ProductPage({ params, searchParams }: PageProps<"/products/[handle]">) {
   return (
-    <Page className="pt-0">
-      <Container className="bg-background">
-        <Sections>
-          <Suspense
-            fallback={
-              <div aria-busy="true" className="grid gap-10 lg:grid-cols-10 lg:items-start lg:gap-5">
-                <div className="lg:sticky lg:top-0 lg:col-span-7 lg:flex lg:h-screen lg:items-center lg:justify-center">
-                  <div className="aspect-[5/4] w-full bg-black lg:max-w-[calc(82vh*5/4)]" />
-                </div>
-                <ProductDetailSkeleton />
-              </div>
-            }
-          >
-            <ProductShell params={params} searchParams={searchParams} />
-          </Suspense>
-        </Sections>
-      </Container>
-    </Page>
-  );
-}
-
-async function ProductShell({
-  params,
-  searchParams,
-}: Pick<PageProps<"/products/[handle]">, "params" | "searchParams">) {
-  const { handle } = await params;
-  return (
-    <div className="grid gap-10 lg:grid-cols-10 lg:items-start lg:gap-5">
-      <Suspense
-        fallback={
-          <div className="lg:sticky lg:top-0 lg:col-span-7 lg:flex lg:h-screen lg:items-center lg:justify-center">
-            <div className="aspect-[5/4] w-full bg-black lg:max-w-[calc(82vh*5/4)]" />
-          </div>
-        }
-      >
-        <ProductMediaShell handle={handle} />
-      </Suspense>
-      <Suspense fallback={<ProductDetailSkeleton />}>
-        <ProductPageContent params={params} searchParams={searchParams} />
-      </Suspense>
-    </div>
+    <Suspense fallback={<ProductDetailSkeleton />}>
+      <ProductPageContent params={params} searchParams={searchParams} />
+    </Suspense>
   );
 }
 
@@ -144,10 +101,16 @@ async function ProductPageContent({
   searchParams,
 }: Pick<PageProps<"/products/[handle]">, "params" | "searchParams">) {
   const { handle } = await params;
-  const product = await getProduct({
-    handle,
-  });
+  const [product, { products }] = await Promise.all([
+    getProduct({ handle }),
+    getSearchIndexProducts({ limit: 250 }),
+  ]);
   if (!product) notFound();
+  const mapped = products.map((item) => ({
+    handle: item.handle,
+    price: formatPrice(item.price),
+    title: item.title,
+  }));
 
   const variantPromise: Promise<ProductVariant | undefined> = searchParams.then(
     async (resolvedSearchParams) => {
@@ -191,10 +154,7 @@ async function ProductPageContent({
           title: product.title,
         }}
       />
-      <ProductDetailSection product={product} variantPromise={variantPromise} />
-      {shopConfig.pdp.relatedProducts.isEnabled ? (
-        <RelatedProductsSection handle={handle} limit={4} productId={product.id} />
-      ) : null}
+      <ProductDetailSection product={product} products={mapped} variantPromise={variantPromise} />
     </>
   );
 }

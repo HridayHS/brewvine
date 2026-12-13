@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { Suspense } from "react";
 
 import { Link } from "@/components/ui/link";
@@ -13,8 +13,6 @@ const LINKS = [
 
 function CategoriesInner() {
   const pathname = usePathname();
-  const router = useRouter();
-  const isProduct = pathname.startsWith("/products/");
   return (
     <>
       <Link
@@ -32,32 +30,21 @@ function CategoriesInner() {
           priority
         />
       </Link>
-      {isProduct ? (
-        <button
-          type="button"
-          aria-label="Back"
-          onClick={() => router.push("/")}
-          className="flex size-8 shrink-0 cursor-pointer items-center justify-center text-xl font-light leading-none"
-        >
-          <span aria-hidden="true">‹</span>
-        </button>
-      ) : (
-        <div className="flex items-center gap-5 md:gap-8">
-          {LINKS.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className={`${link.href === "/" ? "hidden sm:inline " : ""}${
-                pathname === link.href
-                  ? "text-[11px] font-semibold tracking-[0.2em] uppercase"
-                  : "text-[11px] tracking-[0.2em] uppercase opacity-60 transition-opacity hover:opacity-100"
-              }`}
-            >
-              {link.label}
-            </Link>
-          ))}
-        </div>
-      )}
+      <div className="flex items-center gap-3 md:gap-8">
+        {LINKS.map((link) => (
+          <Link
+            key={link.href}
+            href={link.href}
+            className={
+              pathname === link.href
+                ? "text-[10px] font-semibold tracking-[0.14em] uppercase md:text-[11px] md:tracking-[0.2em]"
+                : "text-[10px] tracking-[0.14em] uppercase opacity-60 transition-opacity hover:opacity-100 md:text-[11px] md:tracking-[0.2em]"
+            }
+          >
+            {link.label}
+          </Link>
+        ))}
+      </div>
     </>
   );
 }

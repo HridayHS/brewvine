@@ -64,9 +64,13 @@ export function ProductFormOptions({ handle }: ProductFormOptionsProps) {
 }
 
 export function ProductFormPrice({
+  badge,
   fallbackVariant,
+  priceClassName,
 }: {
+  badge?: boolean;
   fallbackVariant: Pick<ProductFormVariant, "compareAtPrice" | "price"> | undefined;
+  priceClassName?: string;
 }) {
   const { selectedVariant } = useProduct();
   const variant = selectedVariant ?? fallbackVariant;
@@ -74,8 +78,10 @@ export function ProductFormPrice({
   return (
     <ProductPrice
       amount={variant.price.amount}
+      badge={badge}
       currencyCode={variant.price.currencyCode}
       compareAtAmount={variant.compareAtPrice?.amount}
+      priceClassName={priceClassName}
     />
   );
 }

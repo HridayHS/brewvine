@@ -252,6 +252,40 @@
   transform: translateY(0);
 }
 
+/* Product page entrance: title slide, image settle, staggered rise */
+@keyframes flavour-title {
+  from {
+    opacity: 0;
+    transform: translateY(65%);
+  }
+}
+
+.animate-flavour-title {
+  animation: flavour-title 800ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes flavour-image {
+  from {
+    opacity: 0;
+    transform: scale(1.07) translateY(18px);
+  }
+}
+
+.animate-flavour-image {
+  animation: flavour-image 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes flavour-rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
+.animate-flavour-rise {
+  animation: flavour-rise 800ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .marquee {
     animation: none;
@@ -260,5 +294,10 @@
     opacity: 1;
     transform: none;
     transition: none;
+  }
+  .animate-flavour-image,
+  .animate-flavour-rise,
+  .animate-flavour-title {
+    animation: none;
   }
 }

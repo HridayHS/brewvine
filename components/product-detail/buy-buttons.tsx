@@ -16,19 +16,24 @@ import type { ProductFormVariant, SellingPlanAllocation } from "@/lib/product/ty
 
 interface BuyButtonsProps {
   availableForSale?: boolean;
+  bg?: string;
   buyWithShop?: boolean;
   fallbackVariant: ProductFormVariant | undefined;
+  ink?: string;
   onAddToCart?: () => void;
   quantityPicker?: boolean;
 }
 
 export function BuyButtons({
   availableForSale = true,
+  bg,
   buyWithShop = true,
   fallbackVariant,
+  ink,
   onAddToCart,
   quantityPicker = true,
 }: BuyButtonsProps) {
+  const pillStyle = ink && bg ? { backgroundColor: ink, color: bg } : undefined;
   const { formProps, pending, register, selectedVariant: storeVariant } = useProductForm();
   const selectedVariant = storeVariant ?? fallbackVariant;
   const isSelectionUnresolved = !storeVariant;
@@ -50,6 +55,7 @@ export function BuyButtons({
   if (!selectedVariant) {
     return null;
   }
+  const showBuyNow = buyWithShop && !selectedPlan && !selectedVariant.requiresSellingPlan;
   const requiresBundleConfiguration = selectedVariant.requiresBundleConfiguration;
   const isOutOfStock = !selectedVariant.availableForSale;
   // Keep href while buying: removing it during the click cancels the anchor's navigation.
@@ -67,10 +73,11 @@ export function BuyButtons({
   };
   if (cartLine && cartLine.quantity > 0) {
     return (
-      <div className="grid grid-cols-2 gap-2.5">
+      <div className="flex w-full items-stretch gap-[2px]">
         <CartLineForm
           lineId={cartLine.id}
-          className="order-2 flex h-12 items-stretch overflow-hidden bg-foreground text-background"
+          className="flex min-h-14 min-w-0 flex-1 basis-0 items-stretch overflow-hidden rounded-l-[2rem] rounded-r-md bg-foreground text-background"
+          style={pillStyle}
         >
           {(lineRegister) => (
             <>
@@ -116,11 +123,12 @@ export function BuyButtons({
             </>
           )}
         </CartLineForm>
-        {buyWithShop && !selectedPlan && !selectedVariant.requiresSellingPlan ? (
+        {showBuyNow ? (
           <a
             href={buyNowUrl ?? undefined}
             aria-label="Buy now"
-            className="flex h-12 min-w-40 flex-1 items-center justify-center border border-border text-xs uppercase tracking-[0.15em]"
+            className="flex min-h-14 min-w-0 flex-1 basis-0 items-center justify-center rounded-l-md rounded-r-[2rem] bg-foreground px-2 text-xs font-semibold uppercase tracking-wide text-background transition-[filter] duration-300 hover:brightness-110 active:brightness-95"
+            style={pillStyle}
           >
             Buy now
           </a>
@@ -145,7 +153,7 @@ export function BuyButtons({
           onAddToCart?.();
         },
       })}
-      className="grid grid-cols-2 gap-2.5"
+      className="grid w-full gap-3"
     >
       <PurchaseOptions
         disabled={pending || isSelectionUnresolved}
@@ -158,11 +166,11 @@ export function BuyButtons({
       <input type="hidden" name="sellingPlanId" value={selectedPlan?.sellingPlan.id ?? ""} />
       <input type="hidden" {...register("merchandiseId", {})} />
       <input type="hidden" {...register("quantity", { value: quantity })} />
-      <div className="order-2 flex min-w-0 flex-wrap gap-2.5">
+      <div className="flex w-full items-stretch gap-[2px]">
         {quantityPicker ? (
           <div
             aria-label="Item quantity"
-            className="grid h-12 w-32 shrink-0 grid-cols-[3rem_2rem_3rem] rounded-lg bg-background ring-1 ring-border ring-inset"
+            className="grid min-h-14 w-32 shrink-0 grid-cols-[3rem_2rem_3rem] rounded-l-[2rem] rounded-r-md ring-1 ring-current/30 ring-inset"
             role="group"
           >
             <button
@@ -202,38 +210,37 @@ export function BuyButtons({
             missingRequiredPlan ||
             pending
           }
-          className="h-12 min-w-0 flex-1 basis-0 rounded-none uppercase tracking-[0.15em] text-xs justify-center data-[selection-unresolved=true]:disabled:opacity-100"
+          className="min-h-14 min-w-0 flex-1 basis-0 rounded-l-[2rem] rounded-r-md bg-foreground px-2 text-xs font-semibold uppercase tracking-wide text-background transition-[filter] duration-300 hover:brightness-110 active:brightness-95 md:text-sm justify-center data-[selection-unresolved=true]:disabled:opacity-100"
+          style={pillStyle}
         >
           {getButtonText()}
+          {pending || isOutOfStock ? "" : " →"}
         </Button>
+        {showBuyNow ? (
+          <a
+            aria-busy={isBuyingNow || undefined}
+            aria-disabled={buyNowUrl ? undefined : true}
+            aria-label="Buy now"
+            className={cn(
+              "flex min-h-14 min-w-0 flex-1 basis-0 cursor-pointer items-center justify-center rounded-l-md rounded-r-[2rem] bg-foreground px-2 text-xs font-semibold uppercase tracking-wide text-background transition-[filter] duration-300 hover:brightness-110 active:brightness-95 md:text-sm aria-busy:pointer-events-none aria-disabled:cursor-not-allowed aria-disabled:opacity-50 data-[selection-unresolved=true]:aria-disabled:opacity-100",
+              !availableForSale && "invisible",
+            )}
+            data-selection-unresolved={isSelectionUnresolved}
+            href={buyNowUrl ?? undefined}
+            onClick={(event) => {
+              if (!buyNowUrl || isBuyingNow) {
+                event.preventDefault();
+                return;
+              }
+              setIsBuyingNow(true);
+            }}
+            rel="nofollow"
+            style={pillStyle}
+          >
+            {isBuyingNow ? <Loader2 className="size-4 animate-spin" /> : <span>Buy Now →</span>}
+          </a>
+        ) : null}
       </div>
-      {buyWithShop && !selectedPlan && !selectedVariant.requiresSellingPlan ? (
-        <a
-          aria-busy={isBuyingNow || undefined}
-          aria-disabled={buyNowUrl ? undefined : true}
-          aria-label="Buy now"
-          className={cn(
-            "flex h-12 min-w-0 flex-1 basis-0 cursor-pointer items-center justify-center rounded-none border border-border bg-transparent px-4 text-xs font-medium uppercase tracking-[0.15em] text-foreground transition-colors hover:border-foreground aria-busy:pointer-events-none aria-disabled:cursor-not-allowed aria-disabled:opacity-50 data-[selection-unresolved=true]:aria-disabled:opacity-100",
-            !availableForSale && "invisible",
-          )}
-          data-selection-unresolved={isSelectionUnresolved}
-          href={buyNowUrl ?? undefined}
-          onClick={(event) => {
-            if (!buyNowUrl || isBuyingNow) {
-              event.preventDefault();
-              return;
-            }
-            setIsBuyingNow(true);
-          }}
-          rel="nofollow"
-        >
-          {isBuyingNow ? (
-            <Loader2 className="size-4 animate-spin" />
-          ) : (
-            <span className="text-xs font-medium uppercase tracking-[0.15em]">Buy Now</span>
-          )}
-        </a>
-      ) : null}
     </form>
   );
 }

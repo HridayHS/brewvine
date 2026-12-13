@@ -7,30 +7,42 @@ import { getDiscountPercent, isMarkedDown } from "@/lib/product";
 
 interface ProductPriceProps extends ComponentProps<"div"> {
   amount: string;
-  currencyCode: string;
+  badge?: boolean;
   compareAtAmount?: string;
+  currencyCode: string;
+  priceClassName?: string;
 }
 
 export function ProductPrice({
   amount,
-  currencyCode,
+  badge = true,
   compareAtAmount,
+  currencyCode,
   className,
+  priceClassName,
   ...props
 }: ProductPriceProps) {
   const markedDown = isMarkedDown(amount, compareAtAmount);
   const discountPercent = getDiscountPercent(amount, compareAtAmount);
   return (
     <div className={cn("flex items-center gap-2.5 flex-wrap", className)} {...props}>
-      <Price amount={amount} currencyCode={currencyCode} className="text-sm font-medium" />
+      <Price
+        amount={amount}
+        currencyCode={currencyCode}
+        className={priceClassName ?? "text-sm font-medium"}
+      />
       {markedDown && (
         <Price
           amount={compareAtAmount}
           currencyCode={currencyCode}
-          className="text-sm line-through text-foreground/35"
+          className={
+            priceClassName
+              ? "font-sans text-xl line-through text-inherit opacity-50"
+              : "text-sm line-through text-foreground/35"
+          }
         />
       )}
-      {discountPercent !== null ? <DiscountBadge percent={discountPercent} /> : null}
+      {badge && discountPercent !== null ? <DiscountBadge percent={discountPercent} /> : null}
     </div>
   );
 }
