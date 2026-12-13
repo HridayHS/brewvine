@@ -360,8 +360,8 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
               <Link
                 href={`/products/${flavour.jarHandle}`}
                 prefetch={true}
-                className="group ml-auto inline-flex shrink-0 items-center justify-center gap-2 rounded-[2rem] border px-3.5 py-3.5 text-[13px] md:px-6 md:text-sm font-semibold tracking-wide whitespace-nowrap uppercase transition-transform duration-300 hover:scale-105 active:scale-95"
-                style={{ borderColor: colours.ink, color: colours.ink }}
+                className="group ml-auto inline-flex shrink-0 items-center justify-center gap-2 rounded-[2rem] px-3.5 py-3.5 text-[13px] md:px-6 md:text-sm font-semibold tracking-wide whitespace-nowrap uppercase transition-transform duration-300 hover:scale-105 active:scale-95"
+                style={{ backgroundColor: colours.ink, color: colours.bg }}
               >
                 Get {flavour.jarHandle.includes("50-gms") ? "50g" : "100g"} jar
                 <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">
