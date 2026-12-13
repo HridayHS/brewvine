@@ -335,14 +335,14 @@ function OtherFlavours({
               key={tile.handle}
               href={`/products/${tile.handle}`}
               prefetch={true}
-              className="animate-flavour-rise group relative grid min-w-0 overflow-hidden rounded-3xl"
+              className="animate-flavour-rise group relative flex min-w-0 flex-col overflow-hidden rounded-3xl"
               style={{
                 animationDelay: `${Math.min(index, 5) * 90}ms`,
                 backgroundColor: tile.bg,
                 color: tile.ink,
               }}
             >
-              <span className="relative block aspect-square w-full overflow-hidden">
+              <span className="relative block aspect-square w-full shrink-0 overflow-hidden">
                 <Image
                   src={tile.image}
                   alt={`${tile.name} coffee`}
@@ -352,11 +352,11 @@ function OtherFlavours({
                   className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                 />
               </span>
-              <span className="flex min-h-[6.75rem] flex-col justify-center gap-1 px-5 py-4 md:min-h-[5.5rem] md:flex-row md:items-center md:justify-between md:gap-3">
-                <span className="text-lg leading-[1.05] font-semibold tracking-tight uppercase md:text-2xl">
+              <span className="flex min-h-[6.75rem] flex-1 flex-col justify-center gap-1 px-4 py-4 md:min-h-[5.5rem] md:px-5 md:flex-row md:items-center md:justify-between md:gap-3">
+                <span className="min-w-0 text-lg leading-[1.05] font-semibold tracking-tight break-words uppercase md:text-2xl">
                   {tile.name}
                 </span>
-                <span className="shrink-0 text-sm font-semibold whitespace-nowrap opacity-80">
+                <span className="min-w-0 text-[13px] leading-snug font-semibold break-words opacity-80 md:text-right md:text-sm">
                   {item ? `${item.price} · ` : ""}
                   {tile.sub}
                 </span>

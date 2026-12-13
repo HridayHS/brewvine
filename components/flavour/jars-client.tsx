@@ -72,10 +72,10 @@ export function JarsClient({ jars }: JarsClientProps) {
                     data-reveal
                     onPointerEnter={() => setHovered(item.slug)}
                     onFocus={() => setHovered(item.slug)}
-                    className="reveal group relative grid overflow-hidden rounded-3xl transition-transform duration-500 hover:-translate-y-2"
+                    className="reveal group relative flex min-w-0 flex-col overflow-hidden rounded-3xl transition-transform duration-500 hover:-translate-y-2"
                     style={{ backgroundColor: item.deep, color: item.ink }}
                   >
-                    <span className="relative block aspect-square w-full overflow-hidden">
+                    <span className="relative block aspect-square w-full shrink-0 overflow-hidden">
                       <Image
                         src={JAR_FLAVOUR_IMAGES[item.jarHandle ?? ""] ?? item.image}
                         alt={`${item.name} jar`}
@@ -85,11 +85,11 @@ export function JarsClient({ jars }: JarsClientProps) {
                         className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                       />
                     </span>
-                    <span className="flex min-h-[5.5rem] items-center justify-between gap-3 px-6 py-5">
-                      <span className="text-2xl leading-[1.02] font-semibold tracking-[-0.03em] uppercase md:text-3xl">
+                    <span className="flex min-h-[5.5rem] flex-1 items-center justify-between gap-3 px-6 py-5">
+                      <span className="min-w-0 text-2xl leading-[1.02] font-semibold tracking-[-0.03em] break-words uppercase md:text-3xl">
                         {item.name}
                       </span>
-                      <span className="shrink-0 text-base font-semibold whitespace-nowrap md:text-lg">
+                      <span className="min-w-0 text-right text-base leading-snug font-semibold break-words md:text-lg">
                         {jar ? jar.price : ""} · {group.label}
                       </span>
                     </span>
