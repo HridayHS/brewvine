@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { Catalogue } from "@/components/product/catalogue";
-import { Container } from "@/components/ui/container";
 import { Page } from "@/components/ui/page";
+import { shopConfig } from "@/lib/config";
 import { getSearchIndexProducts } from "@/lib/product/server";
 import { buildAlternates, buildOpenGraph } from "@/lib/seo";
 
@@ -28,12 +28,9 @@ async function CatalogueContent() {
   return (
     <Catalogue
       products={products.map((product) => ({
-        compareAtAmount: product.compareAtPrice?.amount ?? null,
-        currencyCode: product.price.currencyCode,
         handle: product.handle,
         id: product.id,
         image: product.featuredImage?.url ?? null,
-        priceAmount: product.price.amount,
         title: product.title,
       }))}
     />
@@ -43,11 +40,11 @@ async function CatalogueContent() {
 export default function HomePage() {
   return (
     <Page className="pt-0">
-      <Container className="py-4">
+      <div className="w-full px-2 py-4 lg:px-3">
         <Suspense fallback={<div aria-busy="true" className="min-h-screen bg-background" />}>
           <CatalogueContent />
         </Suspense>
-      </Container>
+      </div>
     </Page>
   );
 }

@@ -36,19 +36,6 @@ export const PRODUCT_FRAGMENT = gql(
         height
             }
           }
-          ... on ExternalVideo {
-            id
-            alt
-            embedUrl
-            host
-            originUrl
-            previewImage {
-              url
-              altText
-              width
-              height
-            }
-          }
           ... on Video {
             previewImage {
               url

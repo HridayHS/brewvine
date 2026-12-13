@@ -30,11 +30,6 @@ export const shopConfig = {
     checkLevel: "basic",
     isEnabled: false,
   },
-  cart: {
-    orderNote: {
-      isEnabled: true,
-    },
-  },
   localization: {
     country: "IN",
     language: "EN",
@@ -77,8 +72,8 @@ export const shopConfig = {
     },
   },
   site: {
-    description: "Brewvine flavoured instant coffee. Direct products, nothing else.",
-    name: "Brewvine",
+    description: "Brewvine flavoured instant coffee.",
+    name: "BREWVINE",
     url: defaultUrl,
   },
 } satisfies ShopConfig;

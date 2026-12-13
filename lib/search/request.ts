@@ -31,5 +31,5 @@ export const predictiveSearchHandlers = createPredictiveSearchServerHandlers({
   },
   limit: 3,
   rateLimitHandling: "response",
-  types: ["COLLECTION", "PRODUCT", "QUERY"],
+  types: ["PRODUCT", "QUERY"],
 });

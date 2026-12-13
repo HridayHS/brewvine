@@ -6,7 +6,7 @@ import { PRODUCTS_PER_PAGE } from "@/lib/collections";
 import type { SortValue } from "@/lib/collections/types";
 
 import { CollectionActiveFilterCountBadge } from "./collection-browse-provider";
-import { ClearFiltersLink, FilterSheet } from "./filters-client";
+import { FilterSheet } from "./filters-client";
 import { CollectionsSortSelect } from "./sort-select";
 
 interface BrowseToolbarProps {
@@ -19,24 +19,21 @@ export function BrowseToolbar({ filters, resultCount, sortExclude }: BrowseToolb
   return (
     <ToolbarLayout
       filterSheet={
-        <div className="flex items-center gap-4">
-          <FilterSheet
-            label="Filters"
-            trigger={
-              <button
-                type="button"
-                className="flex cursor-pointer items-center gap-2 text-sm font-medium"
-              >
-                <SlidersHorizontalIcon className="size-4" />
-                <span>Filters</span>
-                <CollectionActiveFilterCountBadge />
-              </button>
-            }
-          >
-            {filters}
-          </FilterSheet>
-          <ClearFiltersLink />
-        </div>
+        <FilterSheet
+          label="Filters"
+          trigger={
+            <button
+              type="button"
+              className="flex cursor-pointer items-center gap-2 text-sm font-medium"
+            >
+              <SlidersHorizontalIcon className="size-4" />
+              <span>Filters</span>
+              <CollectionActiveFilterCountBadge />
+            </button>
+          }
+        >
+          {filters}
+        </FilterSheet>
       }
       resultCount={resultCount}
       sortSelect={<CollectionsSortSelect exclude={sortExclude} />}

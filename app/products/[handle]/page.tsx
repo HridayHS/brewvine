@@ -6,6 +6,7 @@ import { ProductViewedTracker } from "@/components/analytics/trackers";
 import {
   ProductDetailSection,
   ProductDetailSkeleton,
+  ProductMediaShell,
 } from "@/components/product-detail/product-detail-section";
 import { RecentlyViewedRecorder } from "@/components/product-detail/recently-viewed";
 import { RelatedProductsSection } from "@/components/product/related-products-section";
@@ -13,6 +14,15 @@ import { Container } from "@/components/ui/container";
 import { Page } from "@/components/ui/page";
 import { Sections } from "@/components/ui/sections";
 import { shopConfig } from "@/lib/config";
+const PRODUCT_HANDLES = [
+  "assorted-sachet-box-10-flavour",
+  "cafe-classico-classic-premium-instant-coffee-100-gms",
+  "hazelrush-premium-instant-coffee-100-gms",
+  "mocha-mood-premium-instant-coffee-100-gms",
+  "cookie-crumble-premium-instant-coffee-50-gms",
+  "raspresso-premium-instant-coffee-50-gms",
+  "vanillatte-premium-instant-coffee-50-gms",
+];
 import {
   buildProductUrl,
   defaultSelectedOptions,
@@ -23,12 +33,10 @@ import {
   parseSelectedOptions,
   toSelectedOptionList,
 } from "@/lib/product";
-import { getProduct, getSearchIndexProducts } from "@/lib/product/server";
-import { type SelectedOptions } from "@/lib/product/types";
+import { getProduct } from "@/lib/product/server";
 import type { ProductVariant } from "@/lib/product/types";
 import { buildAlternates, buildOpenGraph } from "@/lib/seo";
 import { fetchProductVariant } from "@/lib/shopify/operations/products/server";
-import { PLACEHOLDER_HANDLE } from "@/lib/static-params";
 
 async function buildProductMetadata(
   handle: string,
@@ -73,14 +81,8 @@ async function buildProductMetadata(
   };
 }
 
-export async function generateStaticParams() {
-  try {
-    const { products } = await getSearchIndexProducts({ limit: 1 });
-    const first = products[0];
-    return [{ handle: first ? first.handle : PLACEHOLDER_HANDLE }];
-  } catch {
-    return [{ handle: PLACEHOLDER_HANDLE }];
-  }
+export function generateStaticParams() {
+  return PRODUCT_HANDLES.map((handle) => ({ handle }));
 }
 
 export async function generateMetadata({
@@ -88,7 +90,6 @@ export async function generateMetadata({
   searchParams,
 }: PageProps<"/products/[handle]">): Promise<Metadata> {
   const { handle } = await params;
-  if (handle === PLACEHOLDER_HANDLE) return {};
   return buildProductMetadata(handle, (await searchParams) ?? {});
 }
 
@@ -97,12 +98,44 @@ export default function ProductPage({ params, searchParams }: PageProps<"/produc
     <Page className="pt-0">
       <Container className="bg-background">
         <Sections>
-          <Suspense fallback={<ProductDetailSkeleton />}>
-            <ProductPageContent params={params} searchParams={searchParams} />
+          <Suspense
+            fallback={
+              <div aria-busy="true" className="grid gap-10 lg:grid-cols-10 lg:items-start lg:gap-5">
+                <div className="lg:sticky lg:top-0 lg:col-span-7 lg:flex lg:h-screen lg:items-center lg:justify-center">
+                  <div className="aspect-[5/4] w-full bg-[#f7f3ea] lg:max-w-[calc(82vh*5/4)]" />
+                </div>
+                <ProductDetailSkeleton />
+              </div>
+            }
+          >
+            <ProductShell params={params} searchParams={searchParams} />
           </Suspense>
         </Sections>
       </Container>
     </Page>
+  );
+}
+
+async function ProductShell({
+  params,
+  searchParams,
+}: Pick<PageProps<"/products/[handle]">, "params" | "searchParams">) {
+  const { handle } = await params;
+  return (
+    <div className="grid gap-10 lg:grid-cols-10 lg:items-start lg:gap-5">
+      <Suspense
+        fallback={
+          <div className="lg:sticky lg:top-0 lg:col-span-7 lg:flex lg:h-screen lg:items-center lg:justify-center">
+            <div className="aspect-[5/4] w-full bg-[#f7f3ea] lg:max-w-[calc(82vh*5/4)]" />
+          </div>
+        }
+      >
+        <ProductMediaShell handle={handle} />
+      </Suspense>
+      <Suspense fallback={<ProductDetailSkeleton />}>
+        <ProductPageContent params={params} searchParams={searchParams} />
+      </Suspense>
+    </div>
   );
 }
 
@@ -111,19 +144,11 @@ async function ProductPageContent({
   searchParams,
 }: Pick<PageProps<"/products/[handle]">, "params" | "searchParams">) {
   const { handle } = await params;
-  if (handle === PLACEHOLDER_HANDLE) notFound();
   const product = await getProduct({
     handle,
   });
   if (!product) notFound();
 
-  // Keep selection separate from the variant query so the static shell stays coherent and the picker never waits on Shopify.
-  const selectedOptionsPromise: Promise<SelectedOptions> = searchParams.then(
-    (resolvedSearchParams) => ({
-      ...defaultSelectedOptions(product),
-      ...parseSelectedOptions(product.options, resolvedSearchParams ?? {}),
-    }),
-  );
   const variantPromise: Promise<ProductVariant | undefined> = searchParams.then(
     async (resolvedSearchParams) => {
       const urlOptions = parseSelectedOptions(product.options, resolvedSearchParams ?? {});
@@ -166,11 +191,7 @@ async function ProductPageContent({
           title: product.title,
         }}
       />
-      <ProductDetailSection
-        product={product}
-        selectedOptionsPromise={selectedOptionsPromise}
-        variantPromise={variantPromise}
-      />
+      <ProductDetailSection product={product} variantPromise={variantPromise} />
       {shopConfig.pdp.relatedProducts.isEnabled ? (
         <RelatedProductsSection handle={handle} limit={4} productId={product.id} />
       ) : null}

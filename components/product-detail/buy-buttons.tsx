@@ -2,27 +2,17 @@
 
 import { getShopPayButtonUrl } from "@shopify/hydrogen";
 import { cn } from "cn";
-import { CheckIcon, Loader2, MinusIcon, PlusIcon } from "lucide-react";
+import { Loader2, MinusIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 
-import { useCartDrawer } from "@/components/cart/context";
+import { CartLineForm } from "@/components/cart/line-form";
 import { Button } from "@/components/ui/button";
+import { useCart } from "@/lib/cart/client";
 import { formatPrice } from "@/lib/money";
 import type { Money } from "@/lib/money/types";
-import {
-  clampQuantityToRule,
-  getActiveVolumeTierIndex,
-  getProductPurchaseOptions,
-  getQuantityConstraints,
-  getVolumePricingTiers,
-  type QuantityConstraints,
-} from "@/lib/product";
+import { getProductPurchaseOptions } from "@/lib/product";
 import { useProductForm } from "@/lib/product/client";
-import type {
-  ProductFormVariant,
-  QuantityPriceBreak,
-  SellingPlanAllocation,
-} from "@/lib/product/types";
+import type { ProductFormVariant, SellingPlanAllocation } from "@/lib/product/types";
 
 interface BuyButtonsProps {
   availableForSale?: boolean;
@@ -43,32 +33,12 @@ export function BuyButtons({
   const selectedVariant = storeVariant ?? fallbackVariant;
   const isSelectionUnresolved = !storeVariant;
   const [isBuyingNow, setIsBuyingNow] = useState(false);
-  const constraints = getQuantityConstraints(selectedVariant);
-  const volumeTiers = getVolumePricingTiers(selectedVariant);
-  const variantRuleKey = `${selectedVariant?.id ?? ""}:${constraints.min}:${constraints.increment}:${constraints.max}`;
-  const [quantityState, setQuantityState] = useState({
-    key: variantRuleKey,
-    value: constraints.min,
-  });
-  if (quantityState.key !== variantRuleKey) {
-    setQuantityState({
-      key: variantRuleKey,
-      value: clampQuantityToRule(quantityState.value, constraints),
-    });
-  }
-  const quantity =
-    quantityState.key === variantRuleKey
-      ? quantityState.value
-      : clampQuantityToRule(quantityState.value, constraints);
-  const setQuantity = (next: number) =>
-    setQuantityState({
-      key: variantRuleKey,
-      value: clampQuantityToRule(next, constraints),
-    });
+  const [quantity, setQuantity] = useState(1);
   const [purchaseOption, setPurchaseOption] = useState("");
   const { plans, selectedPlan } = getProductPurchaseOptions(selectedVariant, purchaseOption);
   const missingRequiredPlan = Boolean(selectedVariant?.requiresSellingPlan && !selectedPlan);
-  const { openOverlay } = useCartDrawer();
+  const cartLines = useCart((state) => state.data.lines.nodes);
+  const cartLine = cartLines.find((line) => line.merchandise?.id === selectedVariant?.id);
 
   useEffect(() => {
     const handlePageShow = (e: PageTransitionEvent) => {
@@ -95,6 +65,69 @@ export function BuyButtons({
     if (isOutOfStock) return "Out of Stock";
     return "Add to Cart";
   };
+  if (cartLine && cartLine.quantity > 0) {
+    return (
+      <div className="grid grid-cols-2 gap-2.5">
+        <CartLineForm
+          lineId={cartLine.id}
+          className="order-2 flex h-12 items-stretch overflow-hidden bg-foreground text-background"
+        >
+          {(lineRegister) => (
+            <>
+              {cartLine.quantity > 1 ? (
+                <button
+                  {...lineRegister("decrease")}
+                  type="submit"
+                  aria-label="Remove one"
+                  disabled={cartLine.id.startsWith("optimistic:")}
+                  className="flex w-12 cursor-pointer items-center justify-center"
+                >
+                  <MinusIcon className="size-4" />
+                </button>
+              ) : (
+                <button
+                  {...lineRegister("remove")}
+                  type="submit"
+                  aria-label="Remove from cart"
+                  disabled={cartLine.id.startsWith("optimistic:")}
+                  className="flex w-12 cursor-pointer items-center justify-center"
+                >
+                  <Trash2Icon className="size-4" />
+                </button>
+              )}
+              <span
+                aria-live="polite"
+                className="flex flex-1 items-center justify-center text-xs font-medium uppercase tracking-[0.15em]"
+              >
+                <span key={cartLine.quantity} className="animate-roll-in inline-block">
+                  {cartLine.quantity}
+                </span>
+                &nbsp;in cart
+              </span>
+              <button
+                {...lineRegister("increase")}
+                type="submit"
+                aria-label="Add one more"
+                disabled={cartLine.id.startsWith("optimistic:")}
+                className="flex w-12 cursor-pointer items-center justify-center"
+              >
+                <PlusIcon className="size-4" />
+              </button>
+            </>
+          )}
+        </CartLineForm>
+        {buyWithShop && !selectedPlan && !selectedVariant.requiresSellingPlan ? (
+          <a
+            href={buyNowUrl ?? undefined}
+            aria-label="Buy now"
+            className="flex h-12 min-w-40 flex-1 items-center justify-center border border-border text-xs uppercase tracking-[0.15em]"
+          >
+            Buy now
+          </a>
+        ) : null}
+      </div>
+    );
+  }
   return (
     <form
       {...formProps({
@@ -110,10 +143,9 @@ export function BuyButtons({
             return;
           }
           onAddToCart?.();
-          openOverlay();
         },
       })}
-      className="grid gap-2.5"
+      className="grid grid-cols-2 gap-2.5"
     >
       <PurchaseOptions
         disabled={pending || isSelectionUnresolved}
@@ -123,17 +155,10 @@ export function BuyButtons({
         requiresSellingPlan={selectedVariant.requiresSellingPlan}
         selectedPlan={selectedPlan}
       />
-      <VolumePricing
-        constraints={constraints}
-        disabled={pending || isSelectionUnresolved}
-        onSelectQuantity={quantityPicker ? setQuantity : undefined}
-        quantity={quantity}
-        tiers={volumeTiers}
-      />
       <input type="hidden" name="sellingPlanId" value={selectedPlan?.sellingPlan.id ?? ""} />
       <input type="hidden" {...register("merchandiseId", {})} />
       <input type="hidden" {...register("quantity", { value: quantity })} />
-      <div className="flex flex-wrap gap-2.5">
+      <div className="order-2 flex min-w-0 flex-wrap gap-2.5">
         {quantityPicker ? (
           <div
             aria-label="Item quantity"
@@ -144,8 +169,8 @@ export function BuyButtons({
               type="button"
               aria-label="Decrease quantity"
               className="flex size-12 cursor-pointer items-center justify-center p-0 disabled:cursor-not-allowed disabled:opacity-50"
-              disabled={quantity <= constraints.min}
-              onClick={() => setQuantity(quantity - constraints.increment)}
+              disabled={quantity === 1}
+              onClick={() => setQuantity((currentQuantity) => Math.max(1, currentQuantity - 1))}
             >
               <MinusIcon className="size-4 shrink-0" />
             </button>
@@ -160,8 +185,8 @@ export function BuyButtons({
               type="button"
               aria-label="Increase quantity"
               className="flex size-12 cursor-pointer items-center justify-center p-0 disabled:cursor-not-allowed disabled:opacity-50"
-              disabled={quantity >= constraints.max}
-              onClick={() => setQuantity(quantity + constraints.increment)}
+              disabled={quantity === 99}
+              onClick={() => setQuantity((currentQuantity) => Math.min(99, currentQuantity + 1))}
             >
               <PlusIcon className="size-4 shrink-0" />
             </button>
@@ -177,8 +202,7 @@ export function BuyButtons({
             missingRequiredPlan ||
             pending
           }
-          variant="outline"
-          className="h-12 min-w-40 flex-1 justify-center rounded-none border-foreground bg-transparent text-xs font-medium uppercase tracking-[0.15em] text-foreground shadow-none hover:bg-secondary data-[selection-unresolved=true]:disabled:opacity-100"
+          className="h-12 min-w-0 flex-1 basis-0 rounded-none uppercase tracking-[0.15em] text-xs justify-center data-[selection-unresolved=true]:disabled:opacity-100"
         >
           {getButtonText()}
         </Button>
@@ -189,7 +213,7 @@ export function BuyButtons({
           aria-disabled={buyNowUrl ? undefined : true}
           aria-label="Buy now"
           className={cn(
-            "flex h-12 w-full cursor-pointer items-center justify-center bg-foreground px-4 text-xs font-medium uppercase tracking-[0.15em] text-background transition-colors hover:bg-foreground/90 aria-busy:pointer-events-none aria-disabled:cursor-not-allowed aria-disabled:opacity-50 data-[selection-unresolved=true]:aria-disabled:opacity-100",
+            "flex h-12 min-w-0 flex-1 basis-0 cursor-pointer items-center justify-center rounded-none border border-border bg-transparent px-4 text-xs font-medium uppercase tracking-[0.15em] text-foreground transition-colors hover:border-foreground aria-busy:pointer-events-none aria-disabled:cursor-not-allowed aria-disabled:opacity-50 data-[selection-unresolved=true]:aria-disabled:opacity-100",
             !availableForSale && "invisible",
           )}
           data-selection-unresolved={isSelectionUnresolved}
@@ -203,7 +227,11 @@ export function BuyButtons({
           }}
           rel="nofollow"
         >
-          {isBuyingNow ? <Loader2 className="size-4 animate-spin" /> : "Buy now"}
+          {isBuyingNow ? (
+            <Loader2 className="size-4 animate-spin" />
+          ) : (
+            <span className="text-xs font-medium uppercase tracking-[0.15em]">Buy Now</span>
+          )}
         </a>
       ) : null}
     </form>
@@ -267,85 +295,5 @@ export function PurchaseOptions({
         </p>
       ) : null}
     </fieldset>
-  );
-}
-
-interface VolumePricingProps {
-  constraints: QuantityConstraints;
-  disabled?: boolean;
-  onSelectQuantity?: (quantity: number) => void;
-  quantity: number;
-  tiers: QuantityPriceBreak[];
-}
-
-export function VolumePricing({
-  constraints,
-  disabled = false,
-  onSelectQuantity,
-  quantity,
-  tiers,
-}: VolumePricingProps) {
-  if (!constraints.hasCustomRules && tiers.length === 0) return null;
-
-  const rules: string[] = [];
-  if (constraints.increment > 1) rules.push(`Increments of ${constraints.increment}`);
-  if (constraints.min > 1) rules.push(`Min ${constraints.min}`);
-  if (constraints.maximum !== undefined) rules.push(`Max ${constraints.maximum}`);
-
-  const activeTierIndex = getActiveVolumeTierIndex(tiers, quantity);
-
-  return (
-    <div
-      className="overflow-hidden rounded-lg border border-border text-sm"
-      data-slot="volume-pricing"
-    >
-      <div className="grid gap-0.5 bg-muted/40 px-4 py-2.5">
-        <p className="font-medium text-foreground">
-          {tiers.length > 0 ? "Volume pricing" : "Quantity rules"}
-        </p>
-        {rules.length > 0 ? (
-          <p className="text-xs text-muted-foreground">{rules.join(" · ")}</p>
-        ) : null}
-      </div>
-      {tiers.length > 0 ? (
-        <ul className="grid divide-y divide-border border-t border-border">
-          {tiers.map((tier, index) => {
-            const isActive = index === activeTierIndex;
-            const rowClasses = cn(
-              "flex w-full items-center justify-between gap-2.5 px-4 py-2 text-left transition-colors",
-              isActive
-                ? "bg-muted/50 font-medium text-foreground"
-                : "text-muted-foreground hover:bg-muted/30 hover:text-foreground",
-            );
-            const content = (
-              <>
-                <span className="tabular-nums">{`${tier.minimumQuantity}+`}</span>
-                <span className="flex items-center gap-1.5 font-mono tabular-nums tracking-tight">
-                  {isActive ? <CheckIcon aria-hidden="true" className="size-3.5 shrink-0" /> : null}
-                  <span>{`${formatPrice(tier.price)} / ea`}</span>
-                </span>
-              </>
-            );
-            return (
-              <li key={tier.minimumQuantity}>
-                {onSelectQuantity ? (
-                  <button
-                    aria-current={isActive ? "true" : undefined}
-                    className={cn(rowClasses, "cursor-pointer disabled:cursor-not-allowed")}
-                    disabled={disabled}
-                    onClick={() => onSelectQuantity(tier.minimumQuantity)}
-                    type="button"
-                  >
-                    {content}
-                  </button>
-                ) : (
-                  <div className={rowClasses}>{content}</div>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      ) : null}
-    </div>
   );
 }

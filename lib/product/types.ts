@@ -1,7 +1,7 @@
 import type { ProductInput } from "@shopify/hydrogen";
 
-import type { ExternalVideo, Image, Video } from "@/lib/media/types";
-import type { Money, UnitPrice } from "@/lib/money/types";
+import type { Image, Video } from "@/lib/media/types";
+import type { Money } from "@/lib/money/types";
 import type { PageInfo } from "@/lib/pagination/types";
 import type { SEO } from "@/lib/seo/types";
 
@@ -14,13 +14,10 @@ export type ProductFormVariant = Pick<
   | "id"
   | "image"
   | "price"
-  | "quantityPriceBreaks"
-  | "quantityRule"
   | "requiresSellingPlan"
   | "selectedOptions"
   | "sellingPlanAllocations"
   | "title"
-  | "unitPrice"
 > & {
   product: { handle: string; title: string };
   requiresBundleConfiguration: boolean;
@@ -109,9 +106,7 @@ export interface ProductDetails extends ProductCard {
   descriptionHtml: string;
   encodedVariantAvailability?: string;
   encodedVariantExistence?: string;
-  externalVideos: ExternalVideo[];
   hasUniformPricing: boolean;
-  hasUniformUnitPricing: boolean;
   images: Image[];
   options: ProductOption[];
   priceRange: {
@@ -140,26 +135,12 @@ export interface ProductVariant {
   /** Differs from the page's handle for combined-listing option values. */
   productHandle: string;
   productTitle: string;
-  quantityPriceBreaks: QuantityPriceBreak[];
-  quantityRule?: QuantityRule;
   requiresComponents: boolean;
   requiresSellingPlan: boolean;
   selectedOptions: SelectedOption[];
   // Only the first 100 allocations are loaded.
   sellingPlanAllocations: SellingPlanAllocation[];
   title: string;
-  unitPrice?: UnitPrice;
-}
-
-export interface QuantityPriceBreak {
-  minimumQuantity: number;
-  price: Money;
-}
-
-export interface QuantityRule {
-  increment: number;
-  maximum?: number;
-  minimum: number;
 }
 
 export interface SellingPlanAllocation {

@@ -75,8 +75,9 @@ function ProductInfoDescription({
   if (!descriptionHtml) return null;
   return (
     <div data-slot="product-info-description" className={className} {...props}>
+      <p className="pb-3 text-xs font-semibold uppercase tracking-[0.15em]">Description</p>
       <div
-        className="prose prose-sm text-foreground/80"
+        className="prose prose-sm text-[13px] leading-6 text-foreground/60 [&_*]:!font-normal [&_*]:!text-foreground/60 [&_h1]:!text-xs [&_h1]:!font-semibold [&_h1]:!uppercase [&_h1]:!tracking-[0.15em] [&_h1]:!text-foreground [&_h2]:!text-xs [&_h2]:!font-semibold [&_h2]:!uppercase [&_h2]:!tracking-[0.15em] [&_h2]:!text-foreground [&_h3]:!text-xs [&_h3]:!font-semibold [&_h3]:!uppercase [&_h3]:!tracking-[0.15em] [&_h3]:!text-foreground"
         // oxlint-disable-next-line react/no-danger -- Product descriptions pass through sanitizeShopifyHtml when fetched.
         dangerouslySetInnerHTML={{ __html: descriptionHtml }}
       />

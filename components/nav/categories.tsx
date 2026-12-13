@@ -44,7 +44,7 @@ function CategoriesInner() {
           aria-label={open ? "Close categories" : "Open categories"}
           aria-expanded={open}
           onClick={() => setOpen((value) => !value)}
-          className="flex size-8 shrink-0 items-center justify-center text-2xl font-light leading-none md:hidden"
+          className="flex size-8 shrink-0 items-center justify-center text-2xl font-light leading-none"
         >
           <span
             className={`inline-block transition-transform duration-300 ${open ? "rotate-45" : ""}`}
@@ -54,8 +54,10 @@ function CategoriesInner() {
         </button>
       )}
       <div
-        className={`flex items-center justify-start gap-3 overflow-hidden transition-all duration-300 md:pointer-events-auto md:max-w-[420px] md:gap-8 md:opacity-100 ${
-          open ? "max-w-[300px] opacity-100" : "pointer-events-none max-w-0 opacity-0"
+        className={`flex items-center justify-start gap-3 overflow-hidden transition-all duration-300 md:gap-8 ${
+          open
+            ? "max-w-[300px] opacity-100 md:max-w-[420px]"
+            : "pointer-events-none max-w-0 opacity-0"
         }`}
       >
         {CATEGORIES.map((name) => (
@@ -64,8 +66,8 @@ function CategoriesInner() {
             href={`/?tab=${name}`}
             className={
               active === name
-                ? "whitespace-nowrap border-b border-caramel pb-0.5 text-[10px] font-semibold tracking-[0.12em] text-foreground md:tracking-[0.2em] md:text-xs"
-                : "whitespace-nowrap border-b border-transparent pb-0.5 text-[10px] tracking-[0.12em] text-muted-foreground transition-colors hover:text-foreground md:tracking-[0.2em] md:text-xs"
+                ? "whitespace-nowrap text-[10px] font-semibold tracking-[0.12em] md:tracking-[0.2em] text-foreground md:text-xs"
+                : "whitespace-nowrap text-[10px] tracking-[0.12em] md:tracking-[0.2em] text-muted-foreground transition-colors hover:text-foreground md:text-xs"
             }
           >
             {name}

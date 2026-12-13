@@ -62,6 +62,7 @@ export function ArticlePage({ article }: ArticlePageProps) {
                 className="object-cover"
                 fetchPriority="high"
                 fill
+                loading="eager"
                 preload
                 sizes="100vw"
                 src={article.image.url}

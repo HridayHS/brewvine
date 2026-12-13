@@ -1,14 +1,11 @@
 import { cn } from "cn";
 import { MinusIcon, PlusIcon } from "lucide-react";
+import Image from "next/image";
+import { ViewTransition } from "react";
 import { type ReactNode, Suspense } from "react";
 
 import { BundleRelationships } from "@/components/product-detail/bundle-components";
-import {
-  BuyButtons,
-  PurchaseOptions,
-  VolumePricing,
-} from "@/components/product-detail/buy-buttons";
-import { BuyWithShopLogo } from "@/components/product-detail/buy-with-shop-logo";
+import { BuyButtons, PurchaseOptions } from "@/components/product-detail/buy-buttons";
 import { ComplementaryProducts } from "@/components/product-detail/complementary-products";
 import { GiftCardPurchaseForm } from "@/components/product-detail/gift-card-purchase-form";
 import { ProductOpenGraph } from "@/components/product-detail/open-graph";
@@ -16,7 +13,6 @@ import {
   ProductForm,
   ProductFormOptions,
   ProductFormPrice,
-  ProductFormUnitPrice,
 } from "@/components/product-detail/product-form";
 import {
   ProductInfoDescription,
@@ -37,24 +33,21 @@ import { Textarea } from "@/components/ui/textarea";
 import { shopConfig } from "@/lib/config";
 import {
   getProductPurchaseOptions,
-  getQuantityConstraints,
   getSelectedColorImage,
   getSharedImages,
-  getVolumePricingTiers,
   hasColorImagePartitioning,
   toProductFormInput,
   toStaticOptionGroups,
 } from "@/lib/product";
+import { getProduct } from "@/lib/product/server";
 import { type SelectedOptions } from "@/lib/product/types";
 import type { ProductDetails, ProductVariant } from "@/lib/product/types";
 
 export function ProductDetailSection({
   product,
-  selectedOptionsPromise,
   variantPromise,
 }: {
   product: ProductDetails;
-  selectedOptionsPromise: Promise<SelectedOptions>;
   variantPromise: Promise<ProductVariant | undefined>;
 }) {
   return (
@@ -86,87 +79,35 @@ export function ProductDetailSection({
           { name: product.title, path: `/products/${product.handle}` },
         ]}
       />
-      <div className="grid gap-10 lg:grid-cols-10 lg:items-start lg:gap-5">
-        <ProductMediaArea product={product} selectedOptionsPromise={selectedOptionsPromise} />
-        <ProductInfoArea product={product} variantPromise={variantPromise} />
-      </div>
+      <ProductInfoArea product={product} variantPromise={variantPromise} />
     </>
   );
 }
 
-function ProductMediaArea({
-  product,
-  selectedOptionsPromise,
-}: {
-  product: ProductDetails;
-  selectedOptionsPromise: Promise<SelectedOptions>;
-}) {
-  if (!hasColorImagePartitioning(product.options)) {
-    return (
-      <ProductMedia
-        externalVideos={product.externalVideos}
-        otherImages={product.images}
-        videos={product.videos}
-        title={product.title}
-        className="lg:sticky lg:top-20 lg:col-span-7"
-      />
-    );
-  }
-
+export async function ProductMediaShell({ handle }: { handle: string }) {
+  const product = await getProduct({ handle });
+  const image = product?.featuredImage;
+  const isSachet = handle === "assorted-sachet-box-10-flavour";
   return (
-    <ProductMedia
-      externalVideos={product.externalVideos}
-      otherImages={getSharedImages(product.images, product.options)}
-      videos={product.videos}
-      title={product.title}
-      className="lg:sticky lg:top-20 lg:col-span-7"
-      desktopSlot={
-        // Color image is the LCP slot; a pulsing skeleton flashes harder than an empty image canvas.
-        <Suspense fallback={<div className="aspect-square w-full" />}>
-          <ResolvedColorImageGrid
-            product={product}
-            selectedOptionsPromise={selectedOptionsPromise}
-          />
-        </Suspense>
-      }
-      mobileSlot={
-        <Suspense
-          fallback={
-            <div className="relative shrink-0 w-full snap-start snap-always overflow-hidden aspect-square" />
-          }
-        >
-          <ResolvedColorImageCarousel
-            product={product}
-            selectedOptionsPromise={selectedOptionsPromise}
-          />
-        </Suspense>
-      }
-    />
+    <div className="lg:sticky lg:top-0 lg:col-span-7 lg:flex lg:h-screen lg:items-center lg:justify-center">
+      {image ? (
+        <ViewTransition name={`product-${handle}`} share="morph" default="none">
+          <div className="relative aspect-[5/4] w-full bg-[#f7f3ea] lg:max-w-[calc(82vh*5/4)]">
+            <Image
+              src={image.url}
+              alt={image.altText ?? product.title}
+              fill
+              sizes="100vw"
+              loading="eager"
+              className={isSachet ? "object-cover" : "object-contain"}
+            />
+          </div>
+        </ViewTransition>
+      ) : (
+        <div className="aspect-[5/4] w-full bg-[#f7f3ea] lg:max-w-[calc(82vh*5/4)]" />
+      )}
+    </div>
   );
-}
-
-async function ResolvedColorImageGrid({
-  product,
-  selectedOptionsPromise,
-}: {
-  product: ProductDetails;
-  selectedOptionsPromise: Promise<SelectedOptions>;
-}) {
-  const image = getSelectedColorImage(product, await selectedOptionsPromise);
-  if (!image) return null;
-  return <ColorImageGrid images={[image]} title={product.title} />;
-}
-
-async function ResolvedColorImageCarousel({
-  product,
-  selectedOptionsPromise,
-}: {
-  product: ProductDetails;
-  selectedOptionsPromise: Promise<SelectedOptions>;
-}) {
-  const image = getSelectedColorImage(product, await selectedOptionsPromise);
-  if (!image) return null;
-  return <ColorImageCarouselItems images={[image]} title={product.title} />;
 }
 
 function ProductInfoArea({
@@ -182,12 +123,11 @@ function ProductInfoArea({
   const showBuyLabel = uniformStock && !singleVariant;
   const allInStock = product.defaultVariant?.availableForSale ?? product.availableForSale;
   const hasOptions = options.some((option) => option.values.length > 1);
-  const hasStaticHeaderPrice = product.hasUniformPricing && product.hasUniformUnitPricing;
   return (
     <div className="grid gap-8 lg:sticky lg:top-20 lg:col-span-3">
       <div
         className="grid data-[uniform-price=true]:gap-10"
-        data-uniform-price={hasStaticHeaderPrice}
+        data-uniform-price={product.hasUniformPricing}
       >
         <div data-slot="product-info-header" className="flex items-start justify-between gap-6">
           <h1 className="text-foreground max-w-[55%] text-sm font-semibold uppercase leading-6 tracking-wider">
@@ -198,10 +138,7 @@ function ProductInfoArea({
               amount={product.priceRange.minVariantPrice.amount}
               currencyCode={product.priceRange.minVariantPrice.currencyCode}
               compareAtAmount={product.compareAtPriceRange?.minVariantPrice.amount}
-              unitPrice={
-                product.hasUniformUnitPricing ? product.defaultVariant?.unitPrice : undefined
-              }
-              className="justify-items-end"
+              className="flex-col items-end gap-1"
             />
           ) : null}
         </div>
@@ -263,13 +200,7 @@ async function ResolvedProductPrice({
   return (
     <ProductFormPrice
       fallbackVariant={
-        variant
-          ? {
-              compareAtPrice: variant.compareAtPrice,
-              price: variant.price,
-              unitPrice: variant.unitPrice,
-            }
-          : undefined
+        variant ? { compareAtPrice: variant.compareAtPrice, price: variant.price } : undefined
       }
     />
   );
@@ -306,8 +237,6 @@ function ProductInfoContent({
           <div data-slot="product-info-price">
             {priceSlot ?? <ProductFormPrice fallbackVariant={fallbackVariant} />}
           </div>
-        ) : !product.hasUniformUnitPricing ? (
-          <ProductFormUnitPrice fallbackVariant={fallbackVariant} />
         ) : null}
         {hasOptions ? <ProductFormOptions handle={product.handle} /> : null}
         {product.isGiftCard ? (
@@ -338,11 +267,7 @@ function ProductInfoFallback({
 }) {
   return (
     <div className="grid gap-10">
-      {!product.hasUniformPricing ? (
-        <div className={product.defaultVariant?.unitPrice ? "h-12.5" : "h-7"} aria-hidden />
-      ) : !product.hasUniformUnitPricing && product.defaultVariant?.unitPrice ? (
-        <div className="h-5.5" aria-hidden />
-      ) : null}
+      {!product.hasUniformPricing ? <div className="h-7" aria-hidden /> : null}
       {hasOptions ? (
         <ProductInfoOptions options={toStaticOptionGroups(product)} hideImages />
       ) : null}
@@ -390,7 +315,7 @@ function GiftCardPurchaseFormFallback() {
   );
 }
 
-function QuantityPickerFallback({ value = 1 }: { value?: number }) {
+function QuantityPickerFallback() {
   return (
     <div
       aria-hidden="true"
@@ -400,7 +325,7 @@ function QuantityPickerFallback({ value = 1 }: { value?: number }) {
         <MinusIcon className="size-4 shrink-0" />
       </span>
       <span className="flex h-12 w-8 items-center justify-center text-sm font-medium tabular-nums">
-        {value}
+        1
       </span>
       <span className="flex size-12 items-center justify-center">
         <PlusIcon className="size-4 shrink-0" />
@@ -419,43 +344,31 @@ function BuyButtonsFallback({
   variant: ProductVariant | undefined;
 }) {
   const { plans, selectedPlan } = getProductPurchaseOptions(variant);
-  const constraints = getQuantityConstraints(variant);
-  const volumeTiers = getVolumePricingTiers(variant);
   return (
-    <div className="grid gap-2.5">
+    <div className="grid grid-cols-2 gap-2.5">
       {variant ? (
-        <>
-          <PurchaseOptions
-            disabled
-            plans={plans}
-            price={variant.price}
-            requiresSellingPlan={variant.requiresSellingPlan}
-            selectedPlan={selectedPlan}
-          />
-          <VolumePricing
-            constraints={constraints}
-            disabled
-            quantity={constraints.min}
-            tiers={volumeTiers}
-          />
-        </>
+        <PurchaseOptions
+          disabled
+          plans={plans}
+          price={variant.price}
+          requiresSellingPlan={variant.requiresSellingPlan}
+          selectedPlan={selectedPlan}
+        />
       ) : null}
-      <div className="flex flex-wrap gap-2.5">
-        {shopConfig.pdp.quantityPicker.isEnabled ? (
-          <QuantityPickerFallback value={constraints.min} />
-        ) : null}
-        <div className="flex h-12 min-w-40 flex-1 items-center justify-center border border-foreground text-xs font-medium uppercase tracking-[0.15em] text-foreground">
-          {showLabel ? (allInStock ? "Add to Cart" : "Out of Stock") : null}
+      <div className="order-2 flex min-w-0 flex-wrap gap-2.5">
+        {shopConfig.pdp.quantityPicker.isEnabled ? <QuantityPickerFallback /> : null}
+        <div className="flex h-12 min-w-0 flex-1 items-center justify-center rounded-none bg-primary text-xs font-medium uppercase tracking-[0.15em] text-primary-foreground">
+          {allInStock ? "Add to Cart" : "Out of Stock"}
         </div>
       </div>
       {shopConfig.pdp.buyWithShop.isEnabled && !selectedPlan && !variant?.requiresSellingPlan ? (
         <div
           className={cn(
-            "flex h-12 items-center justify-center bg-foreground px-4 text-xs font-medium uppercase tracking-[0.15em] text-background",
+            "flex h-12 flex-1 items-center justify-center rounded-none border border-border bg-transparent px-4 text-foreground",
             !allInStock && "invisible",
           )}
         >
-          Buy now
+          <span className="text-xs font-medium uppercase tracking-[0.15em]">Buy Now</span>
         </div>
       ) : null}
     </div>
@@ -464,25 +377,12 @@ function BuyButtonsFallback({
 
 export function ProductDetailSkeleton() {
   return (
-    <div aria-busy="true" className="grid gap-10 lg:grid-cols-10 lg:items-start lg:gap-5">
-      <div className="lg:sticky lg:top-20 lg:col-span-7">
-        {/* Media blocks stay static; a pulsing skeleton in the LCP slot flashes harder than an empty image canvas. */}
-        <div className="grid gap-5 lg:hidden">
-          <div className="-mx-5 aspect-square w-[calc(100%+2.5rem)] bg-accent" />
-          <div aria-hidden="true" className="h-1.5" />
-        </div>
-        <div className="hidden grid-cols-2 gap-2.5 lg:grid">
-          <div className="aspect-square w-full bg-accent" />
-          <div className="aspect-square w-full bg-accent" />
-          <div className="aspect-square w-full bg-accent" />
-          <div className="aspect-square w-full bg-accent" />
-        </div>
-      </div>
-      <div className="grid gap-10 lg:sticky lg:top-20 lg:col-span-4">
+    <div aria-busy="true" className="grid gap-8 lg:sticky lg:top-20 lg:col-span-3">
+      <div className="grid gap-8">
         <div className="grid gap-10">
           <div>
-            <Skeleton className="h-9 w-3/4" />
-            <Skeleton className="h-7 w-24" />
+            <Skeleton className="h-5 w-3/4 rounded-none" />
+            <Skeleton className="mt-2 h-4 w-24 rounded-none" />
           </div>
           <div className="grid gap-10">
             <div className="grid gap-5">
@@ -491,7 +391,7 @@ export function ProductDetailSkeleton() {
                 <Skeleton className="h-5 w-16" />
                 <div className="flex flex-wrap gap-2">
                   {["w-15", "w-16", "w-16", "w-15", "w-15"].map((width, index) => (
-                    <Skeleton key={index} className={cn("h-9.5 rounded-lg", width)} />
+                    <Skeleton key={index} className={cn("h-11 rounded-none", width)} />
                   ))}
                 </div>
               </div>
@@ -499,9 +399,11 @@ export function ProductDetailSkeleton() {
             <div className="grid gap-2.5">
               <div className="flex flex-wrap gap-2.5">
                 {shopConfig.pdp.quantityPicker.isEnabled ? <QuantityPickerFallback /> : null}
-                <Skeleton className="h-12 min-w-40 flex-1" />
+                <Skeleton className="h-12 min-w-40 flex-1 rounded-none" />
               </div>
-              {shopConfig.pdp.buyWithShop.isEnabled ? <Skeleton className="h-12 w-full" /> : null}
+              {shopConfig.pdp.buyWithShop.isEnabled ? (
+                <Skeleton className="h-12 w-full rounded-none" />
+              ) : null}
             </div>
           </div>
         </div>
