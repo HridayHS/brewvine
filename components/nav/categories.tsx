@@ -42,7 +42,7 @@ function CategoriesInner() {
                 router.push("/");
               }
             }}
-            className="inline-flex size-10 cursor-pointer items-center justify-center rounded-full border border-current/40 transition-colors hover:bg-white/10 active:scale-95"
+            className="-ml-2 inline-flex size-10 cursor-pointer items-center justify-center transition-opacity hover:opacity-70 active:scale-95"
           >
             <ChevronLeftIcon aria-hidden="true" className="size-5" />
           </button>
