@@ -334,12 +334,12 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
               />
             ))}
           </div>
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex items-stretch justify-between gap-2 md:gap-3">
             {assorted ? (
               <Link
                 href={`/products/${assorted.handle}`}
                 prefetch={true}
-                className="group inline-flex shrink-0 flex-col items-start gap-0.5 rounded-[2rem] px-5 py-3.5 md:px-6 leading-tight transition-transform duration-300 hover:scale-105 active:scale-95"
+                className="group inline-flex shrink-0 flex-col items-start gap-0.5 rounded-[2rem] px-4 py-3.5 md:px-6 leading-tight transition-transform duration-300 hover:scale-105 active:scale-95"
                 style={{ backgroundColor: colours.ink, color: colours.bg }}
               >
                 <span className="inline-flex items-center gap-2 text-[13px] font-semibold md:text-sm tracking-wide whitespace-nowrap uppercase">
@@ -360,7 +360,7 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
               <Link
                 href={`/products/${flavour.jarHandle}`}
                 prefetch={true}
-                className="group ml-auto inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-3 text-[11px] md:px-5 md:text-xs font-semibold tracking-wide whitespace-nowrap uppercase transition-transform duration-300 hover:scale-105 active:scale-95"
+                className="group ml-auto inline-flex shrink-0 items-center justify-center gap-2 rounded-[2rem] border px-3.5 py-3.5 text-[13px] md:px-6 md:text-sm font-semibold tracking-wide whitespace-nowrap uppercase transition-transform duration-300 hover:scale-105 active:scale-95"
                 style={{ borderColor: colours.ink, color: colours.ink }}
               >
                 Get {flavour.jarHandle.includes("50-gms") ? "50g" : "100g"} jar
