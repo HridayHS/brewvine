@@ -14,7 +14,7 @@ interface HomeClientProps {
 }
 
 const COUNT = FLAVOURS.length;
-const DEFAULT_INDEX = FLAVOURS.findIndex((item) => item.slug === "cookie-crumble");
+const DEFAULT_INDEX = FLAVOURS.findIndex((item) => item.slug === "irish-aura");
 
 function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
@@ -161,10 +161,10 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
     return () => observer.disconnect();
   }, []);
 
-  const [jarAnim, setJarAnim] = useState(1);
+  const [jarAnim, setJarAnim] = useState(0);
   const [lastJarHandle, setLastJarHandle] = useState(FLAVOURS[DEFAULT_INDEX].jarHandle ?? "");
   const [lastJarName, setLastJarName] = useState(FLAVOURS[DEFAULT_INDEX].name);
-  const jarAnimRef = useRef(1);
+  const jarAnimRef = useRef(0);
   const jarRafRef = useRef(0);
 
   if (hasJar && flavour.jarHandle && flavour.jarHandle !== lastJarHandle) {
