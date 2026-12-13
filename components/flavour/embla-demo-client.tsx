@@ -14,6 +14,7 @@ interface EmblaDemoClientProps {
 }
 
 const COUNT = FLAVOURS.length;
+const DEFAULT_INDEX = FLAVOURS.findIndex((item) => item.slug === "cookie-crumble");
 
 function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
@@ -39,8 +40,9 @@ export function EmblaDemoClient({ assorted, jars }: EmblaDemoClientProps) {
     containScroll: false,
     loop: false,
     skipSnaps: false,
+    startIndex: DEFAULT_INDEX,
   });
-  const [active, setActive] = useState(0);
+  const [active, setActive] = useState(DEFAULT_INDEX);
   const sectionRef = useRef<HTMLElement>(null);
   const slideRefs = useRef<(HTMLDivElement | null)[]>([]);
   const pillsRef = useRef<HTMLDivElement>(null);
@@ -145,9 +147,9 @@ export function EmblaDemoClient({ assorted, jars }: EmblaDemoClientProps) {
     [emblaApi],
   );
 
-  const [jarAnim, setJarAnim] = useState(0);
-  const [lastJarHandle, setLastJarHandle] = useState("");
-  const jarAnimRef = useRef(0);
+  const [jarAnim, setJarAnim] = useState(1);
+  const [lastJarHandle, setLastJarHandle] = useState(FLAVOURS[DEFAULT_INDEX].jarHandle ?? "");
+  const jarAnimRef = useRef(1);
   const jarRafRef = useRef(0);
 
   if (hasJar && flavour.jarHandle && flavour.jarHandle !== lastJarHandle) {
@@ -245,7 +247,7 @@ export function EmblaDemoClient({ assorted, jars }: EmblaDemoClientProps) {
                     alt={`${item.name} sachet`}
                     fill
                     sizes="100vw"
-                    priority={index === 0}
+                    priority={index === DEFAULT_INDEX}
                     draggable={false}
                     className="pointer-events-none object-contain select-none"
                   />

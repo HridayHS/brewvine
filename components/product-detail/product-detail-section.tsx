@@ -56,8 +56,8 @@ function presentation(product: ProductDetails): Presentation {
         { alt: "Brewvine hot coffee", src: "/images/product/hot-coffee-lifestyle.jpg" },
       ],
       ink: "#2b1a00",
-      name: "10 Flavours",
-      sub: "30 sachets",
+      name: "Sachet Box",
+      sub: "30 sachets · 10 flavours",
     };
   }
   const flavour = FLAVOURS.find((item) => item.jarHandle === product.handle);
@@ -304,8 +304,8 @@ function OtherFlavours({
             handle: ASSORTED_HANDLE,
             image: "/images/product/box-flavour.jpg",
             ink: "#2b1a00",
-            name: "10 Flavours",
-            sub: "30 sachets",
+            name: "Sachet Box",
+            sub: "30 sachets · 10 flavours",
           },
         ]
       : []),
