@@ -46,6 +46,7 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const heroRef = useRef<HTMLElement>(null);
   const fanRef = useRef<HTMLDivElement>(null);
+  const pillsRef = useRef<HTMLDivElement>(null);
   const posRef = useRef(9);
   const rafRef = useRef(0);
   const dragRef = useRef<{
@@ -124,6 +125,16 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
     }, 3600);
     return () => clearInterval(id);
   }, [springTo, touched]);
+
+  useEffect(() => {
+    const row = pillsRef.current;
+    const pill = row?.querySelector<HTMLElement>(`[data-pill="${active}"]`);
+    if (!row || !pill) return;
+    row.scrollTo({
+      behavior: "smooth",
+      left: pill.offsetLeft - (row.clientWidth - pill.clientWidth) / 2,
+    });
+  }, [active]);
 
   useEffect(() => {
     const node = fanRef.current;
@@ -213,6 +224,23 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
         </h1>
 
         <div className="relative z-10 grid flex-1 place-items-center px-5">
+          {([-1, 1] as const).map((direction) => (
+            <button
+              key={direction}
+              type="button"
+              aria-label={direction < 0 ? "Previous flavour" : "Next flavour"}
+              onClick={() => pick(active + direction)}
+              className="absolute top-1/2 z-30 grid h-12 w-12 -translate-y-1/2 cursor-pointer place-items-center rounded-full text-2xl font-semibold shadow-lg transition-transform hover:scale-110 active:scale-95 md:h-14 md:w-14"
+              style={{
+                backgroundColor: colours.ink,
+                color: colours.bg,
+                left: direction < 0 ? 12 : undefined,
+                right: direction > 0 ? 12 : undefined,
+              }}
+            >
+              {direction < 0 ? "‹" : "›"}
+            </button>
+          ))}
           {/* Sachet carousel — swipe or drag sideways */}
           <div
             ref={fanRef}
@@ -317,21 +345,35 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
           </div>
         </div>
 
-        <div className="relative z-20 grid gap-4 px-5 pb-7 md:px-10">
-          <div className="flex gap-1.5">
+        <div className="relative z-20 grid gap-3 px-5 pb-7 md:px-10">
+          <div
+            ref={pillsRef}
+            aria-label="Choose a flavour"
+            className="-mx-5 flex gap-2 overflow-x-auto px-5 py-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:justify-center md:px-0 [&::-webkit-scrollbar]:hidden"
+          >
             {FLAVOURS.map((item, index) => (
               <button
                 key={item.slug}
                 type="button"
+                data-pill={index}
                 aria-label={`Show ${item.name}`}
+                aria-pressed={index === active}
                 onClick={() => pick(index)}
-                className="h-1 cursor-pointer rounded-full transition-all duration-500"
+                className="h-11 shrink-0 cursor-pointer rounded-full px-4 text-sm whitespace-nowrap transition-all duration-300 hover:scale-105 active:scale-95"
                 style={{
-                  backgroundColor: colours.ink,
-                  opacity: index === active ? 1 : 0.3,
-                  width: index === active ? 32 : 12,
+                  backgroundColor: item.bg,
+                  boxShadow:
+                    index === active
+                      ? `inset 0 0 0 2px ${item.ink}, 0 8px 20px rgb(0 0 0 / 0.25)`
+                      : "inset 0 0 0 1px rgb(0 0 0 / 0.15)",
+                  color: item.ink,
+                  fontWeight: index === active ? 700 : 500,
+                  opacity: index === active ? 1 : 0.72,
+                  transform: index === active ? "scale(1.06)" : undefined,
                 }}
-              />
+              >
+                {item.name}
+              </button>
             ))}
           </div>
           <div className="flex items-stretch justify-between gap-2 md:gap-3">
