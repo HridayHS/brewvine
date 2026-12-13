@@ -47,14 +47,18 @@ function presentation(product: ProductDetails): Presentation {
       bg: "#e8a91c",
       deep: "#8a5a00",
       images: [
+        {
+          alt: "Brewvine sachet box with sachets and iced coffee",
+          src: "/images/product/box-flavour.jpg",
+        },
+        { alt: "Brewvine sachet box on white", src: "/images/product/box-white.jpg" },
         { alt: "All 10 Brewvine sachet flavours", src: "/images/product/sachet-fan.jpg" },
-        { alt: "Brewvine Assorted Sachet Box", src: "/images/product/assorted-box-hero.jpg" },
         { alt: "Brewvine iced coffee", src: "/images/product/iced-coffee-lifestyle.jpg" },
         { alt: "Brewvine hot coffee", src: "/images/product/hot-coffee-lifestyle.jpg" },
       ],
       ink: "#2b1a00",
-      name: "Assorted",
-      sub: "30 sachets · 10 flavours",
+      name: "10 Flavours",
+      sub: "30 sachets",
     };
   }
   const flavour = FLAVOURS.find((item) => item.jarHandle === product.handle);
@@ -162,7 +166,12 @@ function ProductInfoArea({
         <div className="relative grid gap-6 lg:grid-cols-2 lg:gap-x-14 lg:gap-y-6">
           <div className="grid content-start gap-6 lg:col-start-1">
             <div className="overflow-hidden">
-              <h1 className="animate-flavour-title text-[15vw] leading-[0.85] font-semibold tracking-[-0.04em] uppercase lg:text-[7.5vw]">
+              <h1
+                className={cn(
+                  "animate-flavour-title leading-[0.85] font-semibold tracking-[-0.04em] whitespace-nowrap uppercase",
+                  isAssorted ? "text-[11vw] lg:text-[5.8vw]" : "text-[15vw] lg:text-[7.5vw]",
+                )}
+              >
                 {look.name}
               </h1>
             </div>
@@ -299,9 +308,9 @@ function OtherFlavours({
           {
             bg: "#e8a91c",
             handle: ASSORTED_HANDLE,
-            image: "/images/product/sachet-fan.jpg",
+            image: "/images/product/box-flavour.jpg",
             ink: "#2b1a00",
-            name: "Assorted",
+            name: "10 Flavours",
             sub: "30 sachets",
           },
         ]

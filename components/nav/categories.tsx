@@ -7,7 +7,7 @@ import { Suspense } from "react";
 import { Link } from "@/components/ui/link";
 
 const LINKS = [
-  { href: "/", label: "Assorted" },
+  { href: "/", label: "Sachets" },
   { href: "/jars", label: "Jars" },
 ] as const;
 
