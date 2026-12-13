@@ -32,8 +32,8 @@ export function JarsClient({ jars }: JarsClientProps) {
   }, []);
 
   const groups = [
-    { label: "50g jars", size: "50-gms" },
-    { label: "100g jars", size: "100-gms" },
+    { label: "50g", size: "50-gms" },
+    { label: "100g", size: "100-gms" },
   ];
 
   return (
@@ -43,15 +43,12 @@ export function JarsClient({ jars }: JarsClientProps) {
     >
       <section className="relative -mt-16 overflow-hidden px-5 pt-32 pb-16 md:px-10 md:pt-40">
         <div aria-hidden="true" className="grain pointer-events-none absolute inset-0" />
-        <p className="relative text-[11px] font-semibold tracking-[0.28em] uppercase">
-          Six flavours · two sizes
-        </p>
-        <h1 className="relative mt-4 text-[18vw] leading-[0.82] font-semibold tracking-[-0.04em] uppercase md:text-[13vw]">
-          The jars
+        <h1
+          key={active.slug}
+          className="animate-roll-in relative text-[16vw] leading-[0.82] font-semibold tracking-[-0.04em] uppercase md:text-[11vw]"
+        >
+          {active.name}
         </h1>
-        <p key={active.slug} className="animate-roll-in relative mt-6 max-w-md text-xl font-medium">
-          {active.name} — {active.notes}
-        </p>
       </section>
 
       {groups.map((group) => (
@@ -83,7 +80,6 @@ export function JarsClient({ jars }: JarsClientProps) {
                     <span className="relative text-4xl font-semibold tracking-[-0.03em] uppercase">
                       {item.name}
                     </span>
-                    <span className="relative text-sm opacity-80">{item.notes}</span>
                     <span className="relative mx-auto aspect-square w-full max-w-80">
                       <Image
                         src={JAR_CUTOUTS[item.jarHandle ?? ""] ?? item.image}
@@ -93,14 +89,8 @@ export function JarsClient({ jars }: JarsClientProps) {
                         className="object-contain drop-shadow-[0_30px_35px_rgb(0_0_0/0.4)] transition-transform duration-700 ease-out group-hover:-translate-y-4 group-hover:rotate-[-3deg] group-hover:scale-105"
                       />
                     </span>
-                    <span className="relative flex items-center justify-between">
-                      <span className="text-lg font-semibold">{jar ? jar.price : ""}</span>
-                      <span
-                        className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold tracking-wide uppercase transition-transform duration-300 group-hover:scale-105"
-                        style={{ backgroundColor: item.ink, color: item.deep }}
-                      >
-                        Get it →
-                      </span>
+                    <span className="relative text-lg font-semibold">
+                      {jar ? jar.price : ""} · {group.label}
                     </span>
                   </Link>
                 );
@@ -108,57 +98,6 @@ export function JarsClient({ jars }: JarsClientProps) {
           </div>
         </section>
       ))}
-
-      <section className="px-5 pb-28 md:px-10">
-        <Link
-          href="/"
-          prefetch={true}
-          className="group relative grid gap-8 overflow-hidden rounded-3xl p-8 transition-colors duration-700 md:grid-cols-2 md:items-center md:p-12"
-          style={{ backgroundColor: active.deep, color: active.ink }}
-        >
-          <span aria-hidden="true" className="grain pointer-events-none absolute inset-0" />
-          <span className="relative grid gap-5">
-            <span className="text-5xl leading-[0.9] font-semibold tracking-[-0.03em] uppercase md:text-7xl">
-              Not sure yet?
-              <br />
-              Taste all ten.
-            </span>
-            <span className="text-base opacity-80">
-              30 sachets · 3 of every flavour · no added sugar
-            </span>
-            <span
-              className="inline-flex w-fit items-center gap-3 rounded-full px-7 py-4 text-sm font-semibold tracking-wide uppercase transition-transform duration-300 group-hover:scale-105"
-              style={{ backgroundColor: active.ink, color: active.deep }}
-            >
-              Get the box →
-            </span>
-          </span>
-          <span className="relative block h-56 w-full md:h-80" aria-hidden="true">
-            {FLAVOURS.map((item, index) => {
-              const offset = index - (FLAVOURS.length - 1) / 2;
-              return (
-                <span
-                  key={item.slug}
-                  className="absolute bottom-0 aspect-[1/2] h-full"
-                  style={{
-                    left: `calc(50% + ${offset * 8.5}%)`,
-                    transform: `translateX(-50%) translateY(${Math.abs(offset) * 6}px) rotate(${offset * 4}deg)`,
-                    zIndex: 10 - Math.round(Math.abs(offset)),
-                  }}
-                >
-                  <Image
-                    src={item.image}
-                    alt=""
-                    fill
-                    sizes="100vw"
-                    className="object-contain drop-shadow-[0_24px_28px_rgb(0_0_0/0.45)] transition-transform duration-500 ease-out group-hover:-translate-y-3"
-                  />
-                </span>
-              );
-            })}
-          </span>
-        </Link>
-      </section>
     </div>
   );
 }

@@ -186,12 +186,7 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
         />
         <div aria-hidden="true" className="grain pointer-events-none absolute inset-0" />
 
-        <div className="relative z-10 flex items-start justify-between px-5 pt-20 md:pt-24 text-[11px] font-semibold tracking-[0.28em] uppercase md:px-10">
-          <p>
-            Flavoured
-            <br />
-            instant coffee
-          </p>
+        <div className="relative z-10 flex items-start justify-end px-5 pt-20 text-[11px] font-semibold tracking-[0.28em] uppercase md:px-10 md:pt-24">
           <p className="text-right">
             10 flavours
             <br />
@@ -321,14 +316,7 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
 
         <div className="relative z-20 grid gap-5 px-5 pb-8 md:grid-cols-3 md:items-end md:px-10">
           <div>
-            <p className="font-mono text-xs tracking-widest">
-              {String(active + 1).padStart(2, "0")} / 10{" "}
-              <span className="opacity-60">· ← swipe →</span>
-            </p>
-            <p key={flavour.slug} className="animate-roll-in mt-1 text-lg font-medium">
-              {flavour.notes}
-            </p>
-            <div className="mt-4 flex gap-1.5">
+            <div className="flex gap-1.5">
               {FLAVOURS.map((item, index) => (
                 <button
                   key={item.slug}
@@ -345,8 +333,8 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
               ))}
             </div>
           </div>
-          <p className="hidden text-center text-[11px] font-semibold tracking-[0.28em] uppercase md:block">
-            No added sugar · 100% Arabica
+          <p className="text-[11px] font-semibold tracking-[0.28em] uppercase md:text-center">
+            No added sugar
           </p>
           <div className="flex md:justify-end">
             {assorted ? (
@@ -366,86 +354,31 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
         </div>
       </section>
 
-      {/* MARQUEE */}
-      <div
-        aria-hidden="true"
-        className="overflow-hidden py-3"
-        style={{ backgroundColor: colours.ink, color: colours.bg }}
-      >
-        <div className="marquee flex w-max gap-0 text-sm font-semibold tracking-[0.3em] whitespace-nowrap uppercase">
-          {[0, 1].map((copy) => (
-            <span key={copy} className="flex">
-              {FLAVOURS.map((item) => (
-                <span key={item.slug} className="px-6">
-                  {item.name} ✦
-                </span>
-              ))}
-            </span>
-          ))}
-        </div>
-      </div>
-
       {/* THE BOX */}
-      <section className="grid gap-10 px-5 py-24 md:grid-cols-2 md:items-center md:px-10 md:py-36">
-        <div data-reveal className="reveal relative">
-          <div
-            aria-hidden="true"
-            className="absolute -inset-8 rounded-full blur-3xl transition-colors duration-700"
-            style={{ backgroundColor: `color-mix(in srgb, ${colours.bg} 40%, transparent)` }}
-          />
+      <section className="px-5 py-24 md:px-10 md:py-36">
+        <div data-reveal className="reveal relative overflow-hidden rounded-3xl">
           <Image
             src="/images/assorted-box.jpg"
             alt="Brewvine assorted sachet box, 30 sachets"
             width={1390}
             height={1270}
             sizes="100vw"
-            className="relative w-full rounded-3xl object-cover"
+            className="max-h-[80svh] w-full object-cover"
           />
-        </div>
-        <div data-reveal className="reveal grid gap-8">
-          <h2 className="text-6xl leading-[0.9] font-semibold tracking-[-0.03em] uppercase md:text-8xl">
-            One box.
-            <br />
-            Ten moods.
-          </h2>
-          <p className="max-w-md text-lg text-white/70">
-            Thirty sachets, three of every flavour. Tear one open, stir into hot or cold milk or
-            water, and find the one that is yours.
-          </p>
-          <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-white/15 sm:grid-cols-4">
-            {[
-              ["30", "sachets"],
-              ["10", "flavours"],
-              ["0", "added sugar"],
-              ["100%", "Arabica"],
-            ].map(([value, label]) => (
-              <div key={label} className="grid gap-1 bg-black p-5">
-                <dt className="order-2 text-[11px] tracking-[0.2em] text-white/50 uppercase">
-                  {label}
-                </dt>
-                <dd className="order-1 text-3xl font-semibold">{value}</dd>
-              </div>
-            ))}
-          </dl>
           {assorted ? (
-            <div>
-              <Link
-                href={`/products/${assorted.handle}`}
-                prefetch={true}
-                className="inline-flex items-center gap-3 rounded-full bg-white px-7 py-4 text-sm font-semibold tracking-wide text-black uppercase transition-transform duration-300 hover:scale-105 active:scale-95"
-              >
-                Get the box · {assorted.price} →
-              </Link>
-            </div>
+            <Link
+              href={`/products/${assorted.handle}`}
+              prefetch={true}
+              className="absolute bottom-5 left-5 inline-flex items-center gap-3 rounded-full bg-white px-7 py-4 text-sm font-semibold tracking-wide text-black uppercase transition-transform duration-300 hover:scale-105 active:scale-95 md:bottom-8 md:left-8"
+            >
+              Get the box · {assorted.price} →
+            </Link>
           ) : null}
         </div>
       </section>
 
       {/* FLAVOUR INDEX */}
       <section aria-label="All ten flavours" className="pb-24 md:pb-36">
-        <h2 className="px-5 pb-10 text-[11px] font-semibold tracking-[0.28em] text-white/50 uppercase md:px-10">
-          Pick your flavour
-        </h2>
         <div>
           {FLAVOURS.map((item, index) => (
             <button
@@ -458,12 +391,10 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
               className="group relative flex w-full cursor-pointer items-center gap-5 overflow-hidden px-5 py-4 text-left transition-[padding] duration-500 hover:py-7 md:gap-10 md:px-10"
               style={{ backgroundColor: item.bg, color: item.ink }}
             >
-              <span className="font-mono text-xs">{String(index + 1).padStart(2, "0")}</span>
               <span className="flex-1 text-4xl font-semibold tracking-[-0.03em] uppercase transition-transform duration-500 group-hover:translate-x-3 md:text-7xl">
                 {item.name}
               </span>
-              <span className="hidden max-w-44 text-sm md:block">{item.notes}</span>
-              <span className="relative hidden h-24 w-12 shrink-0 rotate-6 transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-125 sm:block md:h-32 md:w-16">
+              <span className="relative block h-20 w-10 shrink-0 rotate-6 transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-125 sm:block md:h-32 md:w-16">
                 <Image
                   src={item.image}
                   alt=""
@@ -479,20 +410,6 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
 
       {/* JARS TEASER */}
       <section className="grid gap-10 px-5 pb-28 md:px-10">
-        <div data-reveal className="reveal flex flex-wrap items-end justify-between gap-6">
-          <h2 className="text-6xl leading-[0.9] font-semibold tracking-[-0.03em] uppercase md:text-8xl">
-            Found yours?
-            <br />
-            Get the jar.
-          </h2>
-          <Link
-            href="/jars"
-            prefetch={true}
-            className="inline-flex items-center gap-3 rounded-full border border-white/30 px-7 py-4 text-sm font-semibold tracking-wide uppercase transition-all duration-300 hover:scale-105 hover:bg-white hover:text-black"
-          >
-            All jars →
-          </Link>
-        </div>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
           {FLAVOURS.filter((item) => item.jarHandle).map((item) => {
             const jar = jarByHandle.get(item.jarHandle ?? "");
