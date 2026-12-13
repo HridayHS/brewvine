@@ -188,6 +188,46 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
 
   const jarByHandle = new Map(jars.map((jar) => [jar.handle, jar]));
   const hasJar = Boolean(flavour.jarHandle && jarByHandle.get(flavour.jarHandle));
+  const [jarAnim, setJarAnim] = useState(1);
+  const [lastJarHandle, setLastJarHandle] = useState(FLAVOURS[9].jarHandle ?? "");
+  const jarAnimRef = useRef(1);
+  const jarRafRef = useRef(0);
+
+  if (hasJar && flavour.jarHandle && flavour.jarHandle !== lastJarHandle) {
+    setLastJarHandle(flavour.jarHandle);
+  }
+
+  useEffect(() => {
+    const target = hasJar ? 1 : 0;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      jarRafRef.current = requestAnimationFrame(() => {
+        jarAnimRef.current = target;
+        setJarAnim(target);
+      });
+      return () => cancelAnimationFrame(jarRafRef.current);
+    }
+    cancelAnimationFrame(jarRafRef.current);
+    let current = jarAnimRef.current;
+    let speed = 0;
+    let last = performance.now();
+    const step = (now: number) => {
+      const dt = Math.min((now - last) / 1000, 0.032);
+      last = now;
+      speed += (target - current) * 190 * dt;
+      speed *= Math.exp(-15 * dt);
+      current += speed * dt;
+      if (Math.abs(target - current) < 0.001 && Math.abs(speed) < 0.01) {
+        jarAnimRef.current = target;
+        setJarAnim(target);
+        return;
+      }
+      jarAnimRef.current = current;
+      setJarAnim(current);
+      jarRafRef.current = requestAnimationFrame(step);
+    };
+    jarRafRef.current = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(jarRafRef.current);
+  }, [hasJar]);
 
   return (
     <div className="w-full overflow-x-clip bg-black text-white">
@@ -360,13 +400,21 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
               </button>
             ))}
           </div>
-          <div className="flex w-full items-stretch gap-[2px]">
+          <div
+            className="flex w-full items-stretch"
+            style={{ gap: `${2 * clamp(jarAnim, 0, 1)}px` }}
+          >
             {assorted ? (
               <Link
                 href={`/products/${assorted.handle}`}
                 prefetch={true}
-                className={`group flex min-w-0 flex-1 basis-0 flex-col items-center justify-center gap-0.5 px-2 py-3.5 leading-tight transition-[filter] duration-300 hover:brightness-110 active:brightness-95 md:px-6 ${hasJar ? "rounded-l-[2rem] rounded-r-md" : "rounded-[2rem]"}`}
-                style={{ backgroundColor: colours.ink, color: colours.bg }}
+                className="group flex min-w-0 shrink-0 flex-col items-center justify-center gap-0.5 overflow-hidden px-2 py-3.5 leading-tight transition-[filter] duration-300 hover:brightness-110 active:brightness-95 md:px-6"
+                style={{
+                  backgroundColor: colours.ink,
+                  borderRadius: `2rem ${32 - clamp(jarAnim, 0, 1) * 26}px ${32 - clamp(jarAnim, 0, 1) * 26}px 2rem`,
+                  color: colours.bg,
+                  width: `calc((100% - ${2 * clamp(jarAnim, 0, 1)}px) * ${1 - clamp(jarAnim, 0, 1) / 2})`,
+                }}
               >
                 <span className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide whitespace-nowrap uppercase md:gap-2 md:text-sm">
                   Get the box · {assorted.price}
@@ -382,18 +430,37 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
                 </span>
               </Link>
             ) : null}
-            {hasJar && flavour.jarHandle ? (
-              <Link
-                href={`/products/${flavour.jarHandle}`}
-                prefetch={true}
-                className="group flex min-w-0 flex-1 basis-0 items-center justify-center gap-1.5 rounded-l-md rounded-r-[2rem] px-2 py-3.5 text-xs font-semibold tracking-wide whitespace-nowrap uppercase transition-[filter] duration-300 hover:brightness-110 active:brightness-95 md:gap-2 md:px-6 md:text-sm"
-                style={{ backgroundColor: colours.ink, color: colours.bg }}
+            {jarAnim > 0.001 && lastJarHandle ? (
+              <div
+                className="relative shrink-0 overflow-hidden"
+                style={{
+                  opacity: clamp(jarAnim, 0, 1),
+                  transform: `translateX(${(1 - clamp(jarAnim, 0, 1)) * 28}px)`,
+                  width: `calc((100% - ${2 * clamp(jarAnim, 0, 1)}px) * ${clamp(jarAnim, 0, 1) / 2})`,
+                }}
               >
-                Get {flavour.jarHandle.includes("50-gms") ? "50g" : "100g"} jar
-                <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">
-                  →
-                </span>
-              </Link>
+                <Link
+                  href={`/products/${lastJarHandle}`}
+                  prefetch={true}
+                  aria-hidden={!hasJar}
+                  tabIndex={hasJar ? undefined : -1}
+                  className="group absolute inset-y-0 right-0 flex w-[calc((100vw-2.5rem-2px)/2)] items-center justify-center gap-1.5 px-2 py-3.5 text-xs font-semibold tracking-wide whitespace-nowrap uppercase transition-[filter] duration-300 hover:brightness-110 active:brightness-95 md:w-[calc((100vw-5rem-2px)/2)] md:gap-2 md:px-6 md:text-sm"
+                  style={{
+                    backgroundColor: colours.ink,
+                    borderRadius: `${32 - clamp(jarAnim, 0, 1) * 26}px 2rem 2rem ${32 - clamp(jarAnim, 0, 1) * 26}px`,
+                    color: colours.bg,
+                    pointerEvents: hasJar ? "auto" : "none",
+                  }}
+                >
+                  Get {lastJarHandle.includes("50-gms") ? "50g" : "100g"} jar
+                  <span
+                    aria-hidden="true"
+                    className="transition-transform group-hover:translate-x-1"
+                  >
+                    →
+                  </span>
+                </Link>
+              </div>
             ) : null}
           </div>
         </div>
