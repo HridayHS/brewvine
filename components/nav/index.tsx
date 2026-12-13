@@ -15,7 +15,7 @@ export function Nav() {
   return (
     <ViewTransition name="storefront-nav" default="none">
       <NavShell>
-        <Container className="relative flex min-h-16 flex-wrap items-center gap-2.5 px-5 md:h-16 md:flex-nowrap md:gap-5 md:px-10">
+        <Container className="relative flex min-h-16 max-w-none flex-wrap items-center gap-2.5 px-5 md:h-16 md:flex-nowrap md:gap-5 md:px-10">
           <NavCategories />
 
           <div className="flex items-center gap-5 ml-auto">

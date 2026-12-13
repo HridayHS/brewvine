@@ -69,10 +69,10 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
   }, []);
 
   const springTo = useCallback(
-    (target: number, velocity = 0) => {
+    (target: number, velocity = 0, origin?: number) => {
       cancelAnimationFrame(rafRef.current);
       let current = posRef.current;
-      let speed = velocity;
+      let speed = clamp(velocity, -0.8, 0.8);
       let last = performance.now();
       const step = (now: number) => {
         const dt = Math.min((now - last) / 1000, 0.032);
@@ -80,6 +80,13 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
         speed += (target - current) * 170 * dt;
         speed *= Math.exp(-13 * dt);
         current += speed * dt;
+        if (origin !== undefined) {
+          const bounded = clamp(current, origin - 1.15, origin + 1.15);
+          if (bounded !== current) {
+            current = bounded;
+            speed = 0;
+          }
+        }
         if (Math.abs(target - current) < 0.001 && Math.abs(speed) < 0.01) {
           moveTo(target);
           return;
@@ -270,7 +277,8 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
                   : 0;
               springTo(
                 clamp(drag.startIndex + step, 0, FLAVOURS.length - 1),
-                clamp(drag.velocity, -2.5, 2.5),
+                clamp(drag.velocity, -0.8, 0.8),
+                drag.startIndex,
               );
             }}
           >

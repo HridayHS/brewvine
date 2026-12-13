@@ -52,8 +52,8 @@ export function JarsClient({ jars }: JarsClientProps) {
       </section>
 
       {groups.map((group) => (
-        <section key={group.size} className="px-5 pb-20 md:px-10">
-          <h2 className="pb-6 text-[11px] font-semibold tracking-[0.28em] uppercase opacity-70">
+        <section key={group.size} className="scroll-mt-24 px-5 pb-20 md:px-10">
+          <h2 className="pb-6 text-sm font-semibold tracking-[0.28em] uppercase opacity-70">
             {group.label}
           </h2>
           <div className="grid gap-3 md:grid-cols-3">
