@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 
@@ -25,9 +26,15 @@ function CategoriesInner() {
         href="/"
         aria-label="Brewvine home"
       >
-        <span className="text-sm font-semibold uppercase tracking-[0.35em] text-foreground">
-          Brewvine
-        </span>
+        <Image
+          src="/brewvine-logo.svg"
+          alt="Brewvine"
+          width={106}
+          height={20}
+          sizes="100vw"
+          className="h-5 w-auto"
+          priority
+        />
       </Link>
       {isProduct ? (
         <button
