@@ -80,7 +80,11 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
       );
     }
     const basis = engine.slideRects[0]?.width ?? 96;
-    const spacing = clamp(engine.containerRect.width * 0.17, 84, 235);
+    const spacing = clamp(
+      Math.min(engine.containerRect.width * 0.19, engine.containerRect.height * 0.55),
+      84,
+      275,
+    );
     emblaApi.scrollSnapList().forEach((scrollSnap, snapIndex) => {
       const diffToTarget = scrollSnap - progress;
       const slidesInSnap = engine.slideRegistry[snapIndex];
@@ -95,12 +99,12 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
         // Slide width matches home drag distance; pull sachets to home fan spacing.
         const spread = Math.sign(offset) * (Math.pow(distance, 0.85) * spacing - distance * basis);
         node.style.transform = `translate3d(${spread}px, ${lift}px, 0) rotate(${rotate}deg) scale(${scale})`;
-        node.style.opacity = `${clamp(1 - (distance - 2.3) / 1.2, 0, 1)}`;
+        node.style.opacity = `${clamp(1 - (distance - 2.6) / 1.2, 0, 1)}`;
         node.style.filter =
           distance < 0.5
             ? "drop-shadow(0 40px 50px rgb(0 0 0 / 0.45))"
             : "drop-shadow(0 18px 24px rgb(0 0 0 / 0.3)) saturate(0.85)";
-        node.style.visibility = distance > 3.6 ? "hidden" : "visible";
+        node.style.visibility = distance > 3.9 ? "hidden" : "visible";
         if (node.parentElement) {
           node.parentElement.style.zIndex = `${Math.round(20 - distance * 2)}`;
         }
@@ -131,6 +135,7 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
   }, [emblaApi]);
 
   useEffect(() => {
+    if (window.innerWidth >= 768) return;
     const row = pillsRef.current;
     const pill = row?.querySelector<HTMLElement>(`[data-pill="${active}"]`);
     if (!row || !pill) return;
@@ -215,7 +220,7 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
       <section
         ref={sectionRef}
         aria-label="Assorted sachet box, ten flavours"
-        className="relative -mt-16 flex min-h-svh flex-col overflow-hidden"
+        className="relative -mt-16 flex h-svh flex-col overflow-hidden"
         style={
           {
             "--hero-accent": flavour.accent,
@@ -237,30 +242,31 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
         />
         <div aria-hidden="true" className="grain pointer-events-none absolute inset-0" />
         <h1
-          className="pointer-events-none relative z-20 px-5 pt-24 text-center leading-[0.9] font-semibold tracking-[-0.04em] whitespace-nowrap uppercase select-none md:pt-28"
+          className="pointer-events-none relative z-20 shrink-0 px-5 text-center leading-[0.9] font-semibold tracking-[-0.04em] whitespace-nowrap uppercase select-none"
           style={{
-            fontSize: `clamp(2.25rem, ${Math.min(10.5, 148 / flavour.name.length)}vw, 9.5rem)`,
+            fontSize: `clamp(2.25rem, min(${Math.min(10.5, 148 / flavour.name.length)}vw, 14svh), 9.5rem)`,
+            paddingTop: "clamp(5rem, 12svh, 7rem)",
           }}
         >
           {flavour.name}
         </h1>
 
-        <div className="relative z-10 grid flex-1 place-items-center">
+        <div className="relative z-10 grid min-h-0 flex-1 place-items-center">
           <div
             ref={emblaRef}
-            className="-my-[14svh] h-[74svh] w-full cursor-grab overflow-hidden active:cursor-grabbing md:-my-[15svh] md:h-[78svh]"
+            className="h-full w-full cursor-grab overflow-hidden active:cursor-grabbing"
           >
             <div className="flex h-full touch-pan-y items-center">
               {FLAVOURS.map((item, index) => (
                 <div
                   key={item.slug}
-                  className="relative flex min-w-0 items-center justify-center flex-[0_0_clamp(201px,40.8%,340px)]"
+                  className="relative flex h-full min-w-0 items-center justify-center flex-[0_0_clamp(201px,40.8%,340px)]"
                 >
                   <div
                     ref={(node) => {
                       slideRefs.current[index] = node;
                     }}
-                    className="relative aspect-[1/2] h-[46svh] will-change-transform md:h-[48svh]"
+                    className="relative aspect-[1/2] h-[min(46svh,calc((100%-3rem)/1.14))] will-change-transform md:h-[min(48svh,calc((100%-3rem)/1.14))]"
                   >
                     <Image
                       src={item.image}
@@ -278,7 +284,7 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
           </div>
         </div>
 
-        <div className="relative z-20 grid gap-3 px-5 pb-7 md:px-10">
+        <div className="relative z-20 grid shrink-0 gap-3 px-5 pb-5 md:px-10">
           <div
             ref={pillsRef}
             aria-label="Choose a flavour"
@@ -292,7 +298,7 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
                 aria-label={`Show ${item.name}`}
                 aria-pressed={index === active}
                 onClick={() => pick(index)}
-                className="h-11 shrink-0 cursor-pointer rounded-full px-4 text-sm whitespace-nowrap transition-all duration-300 hover:scale-105 active:scale-95"
+                className="h-11 shrink-0 cursor-pointer rounded-full px-4 text-sm whitespace-nowrap transition-all duration-300 hover:scale-105 active:scale-95 md:h-10 md:px-3 md:text-[13px] min-[1440px]:px-4 min-[1440px]:text-sm"
                 style={{
                   backgroundColor: item.bg,
                   boxShadow:
