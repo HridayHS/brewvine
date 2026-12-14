@@ -5,8 +5,9 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 
 import { Link } from "@/components/ui/link";
-import { FLAVOURS, JAR_FLAVOUR_IMAGES } from "@/lib/flavours";
+import { ASSORTED_SUB, FLAVOURS, JAR_FLAVOUR_IMAGES, JAR_FLAVOURS, jarSize } from "@/lib/flavours";
 import type { ShopProduct } from "@/lib/flavours";
+import { useReveal } from "@/lib/flavours/client";
 
 interface HomeClientProps {
   assorted: ShopProduct | null;
@@ -147,25 +148,25 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
     [emblaApi],
   );
 
-  useEffect(() => {
-    const nodes = document.querySelectorAll("[data-reveal]");
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) entry.target.classList.add("is-revealed");
-        }
-      },
-      { threshold: 0.15 },
-    );
-    nodes.forEach((node) => observer.observe(node));
-    return () => observer.disconnect();
-  }, []);
+  useReveal(0.15);
 
-  const [jarAnim, setJarAnim] = useState(0);
   const [lastJarHandle, setLastJarHandle] = useState(FLAVOURS[DEFAULT_INDEX].jarHandle ?? "");
   const [lastJarName, setLastJarName] = useState(FLAVOURS[DEFAULT_INDEX].name);
   const jarAnimRef = useRef(0);
   const jarRafRef = useRef(0);
+  const jarLabelRef = useRef<HTMLSpanElement>(null);
+  const seeJarsRef = useRef<HTMLSpanElement>(null);
+  const paintJarAnim = useCallback((value: number) => {
+    const amount = clamp(value, 0, 1);
+    if (jarLabelRef.current) {
+      jarLabelRef.current.style.opacity = `${amount}`;
+      jarLabelRef.current.style.transform = `translateX(${(1 - amount) * 24}px)`;
+    }
+    if (seeJarsRef.current) {
+      seeJarsRef.current.style.opacity = `${1 - amount}`;
+      seeJarsRef.current.style.transform = `translateX(${amount * -24}px)`;
+    }
+  }, []);
 
   if (hasJar && flavour.jarHandle && flavour.jarHandle !== lastJarHandle) {
     setLastJarHandle(flavour.jarHandle);
@@ -177,7 +178,7 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       jarRafRef.current = requestAnimationFrame(() => {
         jarAnimRef.current = target;
-        setJarAnim(target);
+        paintJarAnim(target);
       });
       return () => cancelAnimationFrame(jarRafRef.current);
     }
@@ -193,16 +194,21 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
       current += speed * dt;
       if (Math.abs(target - current) < 0.001 && Math.abs(speed) < 0.01) {
         jarAnimRef.current = target;
-        setJarAnim(target);
+        paintJarAnim(target);
         return;
       }
       jarAnimRef.current = current;
-      setJarAnim(current);
+      paintJarAnim(current);
       jarRafRef.current = requestAnimationFrame(step);
     };
     jarRafRef.current = requestAnimationFrame(step);
     return () => cancelAnimationFrame(jarRafRef.current);
-  }, [hasJar]);
+  }, [hasJar, paintJarAnim]);
+
+  const spacer = JAR_FLAVOURS.map((item) => ({
+    name: item.name,
+    text: `Get ${jarSize(item.jarHandle)} jar · ${jarByHandle.get(item.jarHandle ?? "")?.price ?? ""}`,
+  })).sort((a, b) => b.text.length - a.text.length)[0];
 
   return (
     <div className="w-full overflow-x-clip bg-black text-white">
@@ -260,7 +266,7 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
                       src={item.image}
                       alt={`${item.name} sachet`}
                       fill
-                      sizes="100vw"
+                      sizes="(max-width: 768px) 50vw, 340px"
                       priority={index === DEFAULT_INDEX}
                       draggable={false}
                       className="pointer-events-none object-contain select-none"
@@ -315,7 +321,7 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
                   Get the box · {assorted.price}
                 </span>
                 <span className="text-[11px] font-medium tracking-wide whitespace-nowrap opacity-70">
-                  30 sachets · 10 flavours
+                  {ASSORTED_SUB}
                 </span>
               </Link>
             ) : null}
@@ -326,37 +332,32 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
               style={{ backgroundColor: "var(--hero-ink)", color: "var(--hero-bg)" }}
             >
               <span
+                ref={jarLabelRef}
                 aria-hidden={!hasJar}
                 className="absolute flex flex-col items-center gap-0.5 leading-tight"
-                style={{
-                  opacity: clamp(jarAnim, 0, 1),
-                  transform: `translateX(${(1 - clamp(jarAnim, 0, 1)) * 24}px)`,
-                }}
+                style={{ opacity: 0, transform: "translateX(24px)" }}
               >
                 <span>
-                  Get {lastJarHandle.includes("50-gms") ? "50g" : "100g"} jar ·{" "}
-                  {jarByHandle.get(lastJarHandle)?.price}
+                  Get {jarSize(lastJarHandle)} jar · {jarByHandle.get(lastJarHandle)?.price}
                 </span>
                 <span className="text-[11px] font-medium tracking-wide normal-case opacity-70">
                   {lastJarName}
                 </span>
               </span>
               <span
+                ref={seeJarsRef}
                 aria-hidden={hasJar}
                 className="absolute flex flex-col items-center gap-0.5 leading-tight"
-                style={{
-                  opacity: 1 - clamp(jarAnim, 0, 1),
-                  transform: `translateX(${clamp(jarAnim, 0, 1) * -24}px)`,
-                }}
+                style={{ opacity: 1, transform: "translateX(0px)" }}
               >
                 <span>See jars</span>
                 <span className="text-[11px] font-medium tracking-wide normal-case opacity-70">
-                  6 flavours
+                  {JAR_FLAVOURS.length} flavours
                 </span>
               </span>
               <span className="invisible flex flex-col items-center gap-0.5 leading-tight">
-                <span>Get 100g jar · ₹699</span>
-                <span className="text-[11px]">Cookie Crumble</span>
+                <span>{spacer?.text}</span>
+                <span className="text-[11px]">{spacer?.name}</span>
               </span>
             </Link>
           </div>
@@ -366,7 +367,7 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
       {/* JARS TEASER */}
       <section className="grid gap-10 px-5 pt-16 pb-16 md:px-10 md:pt-24">
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-          {FLAVOURS.filter((item) => item.jarHandle).map((item) => {
+          {JAR_FLAVOURS.map((item) => {
             const jar = jarByHandle.get(item.jarHandle ?? "");
             return (
               <Link
@@ -383,7 +384,7 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
                     alt={`${item.name} jar`}
                     width={1000}
                     height={1000}
-                    sizes="100vw"
+                    sizes="(max-width: 768px) 50vw, 33vw"
                     className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                   />
                 </span>
@@ -392,7 +393,7 @@ export function HomeClient({ assorted, jars }: HomeClientProps) {
                     {item.name}
                   </span>
                   <span className="min-w-0 text-[13px] leading-snug font-semibold break-words opacity-80 md:text-right md:text-sm">
-                    {jar ? jar.price : ""} {item.jarHandle?.includes("50-gms") ? "· 50g" : "· 100g"}
+                    {jar ? jar.price : ""} · {jarSize(item.jarHandle)}
                   </span>
                 </span>
               </Link>

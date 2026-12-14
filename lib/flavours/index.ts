@@ -1,3 +1,6 @@
+import { formatPrice } from "@/lib/money";
+import type { Money } from "@/lib/money/types";
+
 export interface Flavour {
   accent: string;
   bg: string;
@@ -142,4 +145,22 @@ export interface ShopProduct {
   handle: string;
   price: string;
   title: string;
+}
+
+export const ASSORTED_HANDLE = "assorted-sachet-box-10-flavour";
+export const JAR_FLAVOURS = FLAVOURS.filter((item) => item.jarHandle);
+export const SHOP_PRODUCT_COUNT = JAR_FLAVOURS.length + 1;
+export const SACHETS_PER_FLAVOUR = 3;
+export const ASSORTED_SUB = `${SACHETS_PER_FLAVOUR * FLAVOURS.length} sachets · ${FLAVOURS.length} flavours`;
+
+export function jarSize(handle: string | undefined): "50g" | "100g" {
+  return handle?.includes("50-gms") ? "50g" : "100g";
+}
+
+export function toShopProduct(product: {
+  handle: string;
+  price: Money;
+  title: string;
+}): ShopProduct {
+  return { handle: product.handle, price: formatPrice(product.price), title: product.title };
 }

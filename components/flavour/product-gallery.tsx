@@ -26,7 +26,7 @@ export function ProductGallery({ images, ink }: ProductGalleryProps) {
           src={image.src}
           alt={image.alt}
           fill
-          sizes="100vw"
+          sizes="(max-width: 1024px) 100vw, 600px"
           priority={active === 0}
           className={`animate-flavour-image ${image.contain ? "object-contain p-8 md:p-12" : "object-cover"}`}
         />
@@ -51,7 +51,7 @@ export function ProductGallery({ images, ink }: ProductGalleryProps) {
                 src={item.src}
                 alt=""
                 fill
-                sizes="100vw"
+                sizes="80px"
                 className={item.contain ? "object-contain p-2" : "object-cover"}
               />
             </button>

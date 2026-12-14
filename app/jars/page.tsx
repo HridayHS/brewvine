@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { JarsClient } from "@/components/flavour/jars-client";
-import { formatPrice } from "@/lib/money";
+import { ASSORTED_HANDLE, SHOP_PRODUCT_COUNT, toShopProduct } from "@/lib/flavours";
 import { getSearchIndexProducts } from "@/lib/product/server";
 import { buildAlternates, buildOpenGraph } from "@/lib/seo";
 
@@ -24,14 +24,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function JarsContent() {
-  const { products } = await getSearchIndexProducts({ limit: 250 });
-  const jars = products
-    .filter((product) => product.handle !== "assorted-sachet-box-10-flavour")
-    .map((product) => ({
-      handle: product.handle,
-      price: formatPrice(product.price),
-      title: product.title,
-    }));
+  const { products } = await getSearchIndexProducts({ limit: SHOP_PRODUCT_COUNT });
+  const jars = products.filter((product) => product.handle !== ASSORTED_HANDLE).map(toShopProduct);
   return <JarsClient jars={jars} />;
 }
 

@@ -8,16 +8,8 @@ import {
   ProductDetailSkeleton,
 } from "@/components/product-detail/product-detail-section";
 import { RecentlyViewedRecorder } from "@/components/product-detail/recently-viewed";
-import { formatPrice } from "@/lib/money";
-const PRODUCT_HANDLES = [
-  "assorted-sachet-box-10-flavour",
-  "cafe-classico-classic-premium-instant-coffee-100-gms",
-  "hazelrush-premium-instant-coffee-100-gms",
-  "mocha-mood-premium-instant-coffee-100-gms",
-  "cookie-crumble-premium-instant-coffee-50-gms",
-  "raspresso-premium-instant-coffee-50-gms",
-  "vanillatte-premium-instant-coffee-50-gms",
-];
+import { ASSORTED_HANDLE, JAR_FLAVOURS, SHOP_PRODUCT_COUNT, toShopProduct } from "@/lib/flavours";
+const PRODUCT_HANDLES = [ASSORTED_HANDLE, ...JAR_FLAVOURS.map((item) => item.jarHandle ?? "")];
 import {
   buildProductUrl,
   defaultSelectedOptions,
@@ -103,14 +95,10 @@ async function ProductPageContent({
   const { handle } = await params;
   const [product, { products }] = await Promise.all([
     getProduct({ handle }),
-    getSearchIndexProducts({ limit: 250 }),
+    getSearchIndexProducts({ limit: SHOP_PRODUCT_COUNT }),
   ]);
   if (!product) notFound();
-  const mapped = products.map((item) => ({
-    handle: item.handle,
-    price: formatPrice(item.price),
-    title: item.title,
-  }));
+  const mapped = products.map(toShopProduct);
 
   const variantPromise: Promise<ProductVariant | undefined> = searchParams.then(
     async (resolvedSearchParams) => {

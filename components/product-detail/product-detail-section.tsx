@@ -24,12 +24,17 @@ import { Link } from "@/components/ui/link";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { shopConfig } from "@/lib/config";
-import { FLAVOURS, JAR_FLAVOUR_IMAGES } from "@/lib/flavours";
+import {
+  ASSORTED_HANDLE,
+  ASSORTED_SUB,
+  FLAVOURS,
+  JAR_FLAVOUR_IMAGES,
+  jarSize,
+} from "@/lib/flavours";
 import type { ShopProduct } from "@/lib/flavours";
 import { getProductPurchaseOptions, toProductFormInput, toStaticOptionGroups } from "@/lib/product";
 import type { ProductDetails, ProductVariant } from "@/lib/product/types";
 
-const ASSORTED_HANDLE = "assorted-sachet-box-10-flavour";
 const PRICE_CLASS = "font-sans text-4xl font-semibold tracking-tight text-inherit md:text-5xl";
 
 interface Presentation {
@@ -57,12 +62,12 @@ function presentation(product: ProductDetails): Presentation {
       ],
       ink: "#2b1a00",
       name: "Sachet Box",
-      sub: "30 sachets · 10 flavours",
+      sub: ASSORTED_SUB,
     };
   }
   const flavour = FLAVOURS.find((item) => item.jarHandle === product.handle);
   if (flavour) {
-    const size = product.handle.includes("50-gms") ? "50g" : "100g";
+    const size = jarSize(product.handle);
     return {
       bg: flavour.bg,
       deep: flavour.deep,
@@ -305,7 +310,7 @@ function OtherFlavours({
             image: "/images/product/box-flavour.jpg",
             ink: "#2b1a00",
             name: "Sachet Box",
-            sub: "30 sachets · 10 flavours",
+            sub: ASSORTED_SUB,
           },
         ]
       : []),
@@ -316,7 +321,7 @@ function OtherFlavours({
         image: JAR_FLAVOUR_IMAGES[item.jarHandle ?? ""] ?? item.image,
         ink: item.ink,
         name: item.name,
-        sub: item.jarHandle?.includes("50-gms") ? "50g" : "100g",
+        sub: jarSize(item.jarHandle),
       }),
     ),
   ];
@@ -346,7 +351,7 @@ function OtherFlavours({
                   alt={`${tile.name} coffee`}
                   width={1000}
                   height={1000}
-                  sizes="100vw"
+                  sizes="(max-width: 768px) 50vw, 33vw"
                   className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                 />
               </span>

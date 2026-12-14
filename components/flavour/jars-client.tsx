@@ -1,40 +1,26 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { Link } from "@/components/ui/link";
-import { FLAVOURS, JAR_FLAVOUR_IMAGES } from "@/lib/flavours";
+import { JAR_FLAVOUR_IMAGES, JAR_FLAVOURS, jarSize } from "@/lib/flavours";
 import type { ShopProduct } from "@/lib/flavours";
+import { useReveal } from "@/lib/flavours/client";
 
 interface JarsClientProps {
   jars: ShopProduct[];
 }
 
 export function JarsClient({ jars }: JarsClientProps) {
-  const [hovered, setHovered] = useState<string | null>("vanillatte");
+  const [hovered, setHovered] = useState<string | null>(JAR_FLAVOURS[0]?.slug ?? null);
   const byHandle = new Map(jars.map((jar) => [jar.handle, jar]));
-  const jarFlavours = FLAVOURS.filter((item) => item.jarHandle);
+  const jarFlavours = JAR_FLAVOURS;
   const active = jarFlavours.find((item) => item.slug === hovered) ?? jarFlavours[0];
 
-  useEffect(() => {
-    const nodes = document.querySelectorAll("[data-reveal]");
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) entry.target.classList.add("is-revealed");
-        }
-      },
-      { threshold: 0.12 },
-    );
-    nodes.forEach((node) => observer.observe(node));
-    return () => observer.disconnect();
-  }, []);
+  useReveal(0.12);
 
-  const groups = [
-    { label: "50g", size: "50-gms" },
-    { label: "100g", size: "100-gms" },
-  ];
+  const groups = ["50g", "100g"] as const;
 
   return (
     <div
@@ -55,13 +41,13 @@ export function JarsClient({ jars }: JarsClientProps) {
       </section>
 
       {groups.map((group) => (
-        <section key={group.size} className="scroll-mt-24 px-5 pb-20 md:px-10">
+        <section key={group} className="scroll-mt-24 px-5 pb-20 md:px-10">
           <h2 className="pb-6 text-sm font-semibold tracking-[0.28em] uppercase opacity-70">
-            {group.label}
+            {group}
           </h2>
           <div className="grid gap-3 md:grid-cols-3">
             {jarFlavours
-              .filter((item) => item.jarHandle?.includes(group.size))
+              .filter((item) => jarSize(item.jarHandle) === group)
               .map((item) => {
                 const jar = byHandle.get(item.jarHandle ?? "");
                 return (
@@ -73,7 +59,7 @@ export function JarsClient({ jars }: JarsClientProps) {
                     onPointerEnter={() => setHovered(item.slug)}
                     onFocus={() => setHovered(item.slug)}
                     className="reveal group relative flex min-w-0 flex-col overflow-hidden rounded-3xl transition-transform duration-500 hover:-translate-y-2"
-                    style={{ backgroundColor: item.deep, color: item.ink }}
+                    style={{ backgroundColor: item.bg, color: item.ink }}
                   >
                     <span className="relative block aspect-square w-full shrink-0 overflow-hidden">
                       <Image
@@ -81,7 +67,7 @@ export function JarsClient({ jars }: JarsClientProps) {
                         alt={`${item.name} jar`}
                         width={1000}
                         height={1000}
-                        sizes="100vw"
+                        sizes="(max-width: 768px) 100vw, 33vw"
                         className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                       />
                     </span>
@@ -90,7 +76,7 @@ export function JarsClient({ jars }: JarsClientProps) {
                         {item.name}
                       </span>
                       <span className="min-w-0 text-right text-base leading-snug font-semibold break-words md:text-lg">
-                        {jar ? jar.price : ""} · {group.label}
+                        {jar ? jar.price : ""} · {group}
                       </span>
                     </span>
                   </Link>

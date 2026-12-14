@@ -4,7 +4,7 @@ import { shopConfig } from "@/lib/config";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    background_color: "#f6f1e9",
+    background_color: "#000000",
     description: shopConfig.site.description,
     display: "standalone",
     icons: [
@@ -20,6 +20,6 @@ export default function manifest(): MetadataRoute.Manifest {
     name: shopConfig.site.name,
     short_name: shopConfig.site.name,
     start_url: "/",
-    theme_color: "#f6f1e9",
+    theme_color: "#000000",
   };
 }
