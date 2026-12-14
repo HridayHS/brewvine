@@ -23,6 +23,14 @@ const nextConfig: NextConfig = {
   // The `powered-by` header from lib/auth/request.ts already names Next.js.
   poweredByHeader: false,
   reactCompiler: true,
+  async redirects() {
+    return [
+      { destination: "/", permanent: false, source: "/account/:path*" },
+      { destination: "/", permanent: false, source: "/blogs/:path*" },
+      { destination: "/", permanent: false, source: "/collections/:path*" },
+      { destination: "/", permanent: false, source: "/search/:path*" },
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": {

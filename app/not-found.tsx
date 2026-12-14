@@ -26,7 +26,7 @@ export default function NotFoundError() {
             The link may be incorrect, or the page has been removed.
           </p>
           <Link
-            href="/search"
+            href="/"
             className="inline-flex items-center justify-center h-12 px-8 rounded-lg text-sm font-medium bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
           >
             Continue Shopping
