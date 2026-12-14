@@ -59,7 +59,7 @@ export function JarsClient({ jars }: JarsClientProps) {
                     onPointerEnter={() => setHovered(item.slug)}
                     onFocus={() => setHovered(item.slug)}
                     className="reveal group relative flex min-w-0 flex-col overflow-hidden rounded-3xl transition-transform duration-500 hover:-translate-y-2"
-                    style={{ backgroundColor: item.bg, color: item.ink }}
+                    style={{ backgroundColor: item.deep, color: item.ink }}
                   >
                     <span className="relative block aspect-square w-full shrink-0 overflow-hidden">
                       <Image
